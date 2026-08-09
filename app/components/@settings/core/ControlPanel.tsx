@@ -197,30 +197,6 @@ export const ControlPanel = ({ open, onClose }: ControlPanelProps) => {
 
   const handleTabClick = (tabId: TabType) => {
     setLoadingTab(tabId);
-    setActiveTab(tabId);
-    setShowTabManagement(false);
-
-    // Acknowledge notifications based on tab
-    switch (tabId) {
-      case 'features':
-        acknowledgeAllFeatures();
-        break;
-      case 'notifications':
-        markAllAsRead();
-        break;
-      case 'github':
-      case 'gitlab':
-      case 'supabase':
-      case 'vercel':
-      case 'netlify':
-        acknowledgeIssue();
-        break;
-    }
-
-    // Clear loading state after a delay
-    setTimeout(() => setLoadingTab(null), 500);
-  };
-
   return (
     <RadixDialog.Root open={open}>
       <RadixDialog.Portal>
@@ -233,21 +209,19 @@ export const ControlPanel = ({ open, onClose }: ControlPanelProps) => {
             onPointerDownOutside={handleClose}
             className="relative z-[101]"
           >
-            <div
-              className={classNames(
-                'w-[1200px] h-[90vh]',
-                'bg-bolt-elements-background-depth-1',
-                'rounded-2xl shadow-2xl',
-                'border border-bolt-elements-borderColor',
-                'flex flex-col overflow-hidden',
-                'relative',
-                'transform transition-all duration-200 ease-out',
-                open ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4',
-              )}
-            >
-              <div className="absolute inset-0 overflow-hidden rounded-2xl">
-                <BackgroundRays />
-              </div>
+            <ControlPanelContent
+              open={open}
+              handleClose={handleClose}
+              activeTab={activeTab}
+              showTabManagement={showTabManagement}
+              loadingTab={loadingTab}
+              handleTabChange={handleTabChange}
+            />
+          </RadixDialog.Content>
+        </div>
+      </RadixDialog.Portal>
+    </RadixDialog.Root>
+  );
               <div className="relative z-10 flex flex-col h-full">
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700">

@@ -10,37 +10,135 @@ interface DeployAlertProps {
 
 export default function DeployChatAlert({ alert, clearAlert, postMessage }: DeployAlertProps) {
   const { type, title, description, content, url, stage, buildStatus, deployStatus } = alert;
-
-  // Determine if we should show the deployment progress
   const showProgress = stage && (buildStatus || deployStatus);
 
   return (
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: 0.3 }}
-        className={`rounded-lg border border-bolt-elements-borderColor bg-bolt-elements-background-depth-2 p-4 mb-2`}
-      >
+      <MotionAlertContainer>
         <div className="flex items-start">
-          {/* Icon */}
-          <motion.div
-            className="flex-shrink-0"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2 }}
-          >
-            <div
-              className={classNames(
-                'text-xl',
-                type === 'success'
-                  ? 'i-ph:check-circle-duotone text-bolt-elements-icon-success'
-                  : type === 'error'
-                    ? 'i-ph:warning-duotone text-bolt-elements-button-danger-text'
-                    : 'i-ph:info-duotone text-bolt-elements-loader-progress',
-              )}
-            ></div>
+          <AlertIcon type={type} />
+          <div className="ml-3 flex-1">
+            <AlertContent
+              title={title}
+              description={description}
+              content={content}
+              url={url}
+              showProgress={showProgress}
+              stage={stage}
+              buildStatus={buildStatus}
+              deployStatus={deployStatus}
+              clearAlert={clearAlert}
+              postMessage={postMessage}
+            />
+          </div>
+        </div>
+      </MotionAlertContainer>
+    </AnimatePresence>
+  );
+}
+
+function MotionAlertContainer({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.3 }}
+      className="rounded-lg border border-bolt-elements-borderColor bg-bolt-elements-background-depth-2 p-4 mb-2"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function AlertIcon({ type }: { type: DeployAlert['type'] }) {
+  return (
+    <motion.div
+      className="flex-shrink-0"
+      initial={{ scale: 0 }}
+      animate={{ scale: 1 }}
+      transition={{ delay: 0.2 }}
+    >
+      <div
+        className={classNames(
+          'text-xl',
+          type === 'success'
+            ? 'i-ph:check-circle-duotone text-bolt-elements-icon-success'
+            : type === 'error'
+            ? 'i-ph:warning-duotone text-bolt-elements-button-danger-text'
+            : 'i-ph:info-duotone text-bolt-elements-loader-progress',
+        )}
+      ></div>
+    </motion.div>
+  );
+}
+
+function AlertContent({
+  title,
+  description,
+  content,
+  url,
+  showProgress,
+  stage,
+  buildStatus,
+  deployStatus,
+  clearAlert,
+  postMessage,
+}: {
+  title: string;
+  description: string;
+  content?: React.ReactNode;
+  url?: string;
+  showProgress: boolean;
+  stage?: string;
+  buildStatus?: string;
+  deployStatus?: string;
+  clearAlert: () => void;
+  postMessage: (message: string) => void;
+}) {
+  return (
+    <>
+      <div className="flex justify-between">
+        <div className="flex space-x-1">
+          <span className="font-semibold">{title}</span>
+          {content}
+        </div>
+        <button className="text-bolt-elements-button-muted" onClick={clearAlert}>
+          <i className="i-ph:x"></i>
+        </button>
+      </div>
+      <p className="mt-1 text-sm">{description}</p>
+      {url && (
+        <a
+          href={url}
+          className="mt-2 block text-sm text-bolt-elements-button-primary hover:underline"
+          onClick={() => postMessage(url)}
+        >
+          Open
+        </a>
+      )}
+      {showProgress && <ProgressBar stage={stage} buildStatus={buildStatus} deployStatus={deployStatus} />}
+    </>
+  );
+}
+
+function ProgressBar({
+  stage,
+  buildStatus,
+  deployStatus,
+}: {
+  stage?: string;
+  buildStatus?: string;
+  deployStatus?: string;
+}) {
+  return (
+    <div className="mt-2">
+      <p className="text-xs">Stage: {stage}</p>
+      <p className="text-xs">Build: {buildStatus}</p>
+      <p className="text-xs">Deploy: {deployStatus}</p>
+    </div>
+  );
+}
           </motion.div>
           {/* Content */}
           <div className="ml-3 flex-1">

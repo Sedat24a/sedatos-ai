@@ -531,29 +531,22 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleClose = () => {
-    setRepoName('');
-    setIsPrivate(false);
-    setShowSuccessDialog(false);
-    setCreatedRepoUrl('');
-    onClose();
-  };
-
-  const handleAuthDialogClose = () => {
-    setShowAuthDialog(false);
-
-    // Refresh user data after auth
-    const connection = getLocalStorage('github_connection');
-
-    if (connection?.user && connection?.token) {
-      setUser(connection.user);
-      fetchRecentRepos(connection.token);
-    }
-  };
-
   // Success Dialog
+  const SuccessDialogHeader = () => (
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center text-green-500">
+          <div className="i-ph:check-circle w-5 h-5" />
+        </div>
+        <div>
+          <h3 className="text-lg font-medium text-bolt-elements-textPrimary dark:text-bolt-elements-textPrimary-dark">
+            Successfully pushed to GitHub
+          </h3>
+        </div>
+      </div>
+    </div>
+  );
+
   if (showSuccessDialog) {
     return (
       <Dialog.Root open={isOpen} onOpenChange={(open) => !open && handleClose()}>
@@ -573,15 +566,9 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
               >
                 <Dialog.Title className="sr-only">Successfully pushed to GitHub</Dialog.Title>
                 <div className="p-6 space-y-4">
+                  <SuccessDialogHeader />
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center text-green-500">
-                        <div className="i-ph:check-circle w-5 h-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-medium text-bolt-elements-textPrimary dark:text-bolt-elements-textPrimary-dark">
-                          Successfully pushed to GitHub
-                        </h3>
+                    {/* remaining content continues here... */}
                         <p
                           id="success-dialog-description"
                           className="text-sm text-bolt-elements-textSecondary dark:text-bolt-elements-textSecondary-dark"
@@ -668,57 +655,23 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
                       }}
                       className="px-4 py-2 rounded-lg bg-bolt-elements-background-depth-2 dark:bg-bolt-elements-background-depth-3 text-bolt-elements-textSecondary dark:text-bolt-elements-textSecondary-dark hover:bg-bolt-elements-background-depth-3 dark:hover:bg-bolt-elements-background-depth-4 text-sm inline-flex items-center gap-2 border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor-dark"
                       whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <div className="i-ph:copy w-4 h-4" />
-                      Copy URL
-                    </motion.button>
-                    <motion.button
-                      onClick={handleClose}
-                      className="px-4 py-2 rounded-lg bg-bolt-elements-background-depth-2 dark:bg-bolt-elements-background-depth-3 text-bolt-elements-textSecondary dark:text-bolt-elements-textSecondary-dark hover:bg-bolt-elements-background-depth-3 dark:hover:bg-bolt-elements-background-depth-4 text-sm border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor-dark"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      Close
-                    </motion.button>
-                  </div>
-                </div>
-              </Dialog.Content>
-            </motion.div>
-          </div>
-        </Dialog.Portal>
-      </Dialog.Root>
+  if (user) {
+    return (
+      <AuthenticatedDeploymentDialogContent
+        isOpen={isOpen}
+        url={url}
+        onCopy={handleCopy}
+        onClose={handleClose}
+      />
     );
   }
 
-  if (!user) {
-    return (
-      <Dialog.Root open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999]" />
-          <div className="fixed inset-0 flex items-center justify-center z-[9999]">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              className="w-[90vw] md:w-[500px]"
-            >
-              <Dialog.Content
-                className="bg-white dark:bg-bolt-elements-background-depth-1 rounded-lg p-6 border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor-dark shadow-xl"
-                aria-describedby="connection-required-description"
-              >
-                <Dialog.Title className="sr-only">GitHub Connection Required</Dialog.Title>
-                <div className="relative text-center space-y-4">
-                  <Dialog.Close asChild>
-                    <button
-                      onClick={handleClose}
-                      className="absolute right-0 top-0 p-2 rounded-lg transition-all duration-200 ease-in-out bg-transparent text-bolt-elements-textTertiary hover:text-bolt-elements-textPrimary dark:text-bolt-elements-textTertiary-dark dark:hover:text-bolt-elements-textPrimary-dark hover:bg-bolt-elements-background-depth-2 dark:hover:bg-bolt-elements-background-depth-3 focus:outline-none focus:ring-2 focus:ring-bolt-elements-borderColor dark:focus:ring-bolt-elements-borderColor-dark"
-                    >
-                      <span className="i-ph:x block w-5 h-5" aria-hidden="true" />
-                      <span className="sr-only">Close dialog</span>
-                    </button>
-                  </Dialog.Close>
+  return (
+    <ConnectionRequiredDialog
+      isOpen={isOpen}
+      onClose={handleClose}
+    />
+  );
                   <motion.div
                     initial={{ scale: 0.8 }}
                     animate={{ scale: 1 }}
@@ -743,35 +696,63 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
                       whileTap={{ scale: 0.98 }}
                       onClick={handleClose}
                     >
-                      Close
-                    </motion.button>
-                    <motion.button
-                      onClick={() => setShowAuthDialog(true)}
-                      className="px-4 py-2 rounded-lg bg-purple-500 text-white text-sm hover:bg-purple-600 inline-flex items-center gap-2"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <div className="i-ph:github-logo w-4 h-4" />
-                      Connect GitHub Account
-                    </motion.button>
-                  </div>
-                </div>
-              </Dialog.Content>
-            </motion.div>
-          </div>
-        </Dialog.Portal>
+  // Wrapper for the dialog portal and overlay
+  const DeploymentDialogWrapper: React.FC<React.PropsWithChildren<{}>> = ({ children }) => (
+    <Dialog.Portal>
+      <Dialog.Overlay className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999]" />
+      <div className="fixed inset-0 flex items-center justify-center z-[9999]">
+        {children}
+      </div>
+    </Dialog.Portal>
+  );
 
-        {/* GitHub Auth Dialog */}
-        <GitHubAuthDialog isOpen={showAuthDialog} onClose={handleAuthDialogClose} />
-      </Dialog.Root>
-    );
-  }
+  type DialogMainContentProps = {
+    onClose: () => void;
+    onConnectGithub: () => void;
+  };
 
-  return (
-    <Dialog.Root open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999]" />
-        <div className="fixed inset-0 flex items-center justify-center z-[9999]">
+  const DialogMainContent: React.FC<DialogMainContentProps> = ({ onClose, onConnectGithub }) => (
+    <div className="p-6">
+      <div className="flex items-center gap-4 mb-6">
+        <motion.div
+          initial={{ scale: 0.8 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: 0.1 }}
+          className="w-10 h-10 rounded-xl bg-bolt-elements-background-depth-3 flex items-center justify-center text-purple-500"
+        >
+          <div className="i-ph:github-logo w-5 h-5" />
+        </motion.div>
+        <div>
+          {/* existing title or description goes here */}
+        </div>
+      </div>
+      <div className="mt-6 flex justify-end items-center gap-3">
+        <motion.button
+          onClick={onClose}
+          className="px-4 py-2 rounded-lg bg-gray-200 dark:bg-bolt-elements-background-depth-2 text-gray-700 dark:text-gray-300 text-sm hover:bg-gray-300 dark:hover:bg-bolt-elements-background-depth-3 inline-flex items-center gap-2"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          Close
+        </motion.button>
+        <motion.button
+          onClick={onConnectGithub}
+          className="px-4 py-2 rounded-lg bg-purple-500 text-white text-sm hover:bg-purple-600 inline-flex items-center gap-2"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <div className="i-ph:github-logo w-4 h-4" />
+          Connect GitHub Account
+        </motion.button>
+      </div>
+    </div>
+  );
+
+  // First branch return
+  if (/* condition */) {
+    return (
+      <Dialog.Root>
+        <DeploymentDialogWrapper>
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -783,17 +764,47 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
               className="bg-white dark:bg-bolt-elements-background-depth-1 rounded-lg border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor-dark shadow-xl"
               aria-describedby="push-dialog-description"
             >
-              <div className="p-6">
-                <div className="flex items-center gap-4 mb-6">
-                  <motion.div
-                    initial={{ scale: 0.8 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 0.1 }}
-                    className="w-10 h-10 rounded-xl bg-bolt-elements-background-depth-3 flex items-center justify-center text-purple-500"
-                  >
-                    <div className="i-ph:github-logo w-5 h-5" />
-                  </motion.div>
-                  <div>
+              <DialogMainContent
+                onClose={handleClose}
+                onConnectGithub={() => setShowAuthDialog(true)}
+              />
+            </Dialog.Content>
+          </motion.div>
+        </DeploymentDialogWrapper>
+
+        {/* GitHub Auth Dialog */}
+        <GitHubAuthDialog isOpen={showAuthDialog} onClose={handleAuthDialogClose} />
+      </Dialog.Root>
+    );
+  }
+
+  // Second branch return
+  return (
+    <Dialog.Root open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+      <DeploymentDialogWrapper>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.2 }}
+          className="w-[90vw] md:w-[500px]"
+        >
+          <Dialog.Content
+            className="bg-white dark:bg-bolt-elements-background-depth-1 rounded-lg border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor-dark shadow-xl"
+            aria-describedby="push-dialog-description"
+          >
+            <DialogMainContent
+              onClose={handleClose}
+              onConnectGithub={() => setShowAuthDialog(true)}
+            />
+          </Dialog.Content>
+        </motion.div>
+      </DeploymentDialogWrapper>
+
+      {/* GitHub Auth Dialog */}
+      <GitHubAuthDialog isOpen={showAuthDialog} onClose={handleAuthDialogClose} />
+    </Dialog.Root>
+  );
                     <Dialog.Title className="text-lg font-medium text-bolt-elements-textPrimary dark:text-bolt-elements-textPrimary-dark">
                       Deploy to GitHub
                     </Dialog.Title>

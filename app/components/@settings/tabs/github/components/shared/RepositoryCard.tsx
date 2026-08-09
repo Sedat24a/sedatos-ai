@@ -173,19 +173,6 @@ export function RepositoryCard({
                 <div className="w-2 h-2 rounded-full bg-current opacity-60" />
                 {repository.language}
               </span>
-            )}
-            {repository.size && <span>{formatSize(repository.size * 1024)}</span>}
-          </div>
-
-          <span className="flex items-center gap-1 text-xs text-bolt-elements-textTertiary">
-            <Clock className="w-3 h-3" />
-            {formatTimeAgo()}
-          </span>
-        </div>
-      </button>
-    );
-  }
-
   const Component = onSelect ? 'button' : 'div';
   const interactiveProps = onSelect
     ? {
@@ -196,6 +183,36 @@ export function RepositoryCard({
         ),
       }
     : { className };
+
+  function RepositoryHeader({ repository, onSelect }) {
+    return (
+      <div className="flex items-start justify-between">
+        <div className="flex items-center gap-2">
+          <GitBranch className="w-4 h-4 text-bolt-elements-icon-tertiary" />
+          <h5
+            className={classNames(
+              'text-sm font-medium text-bolt-elements-textPrimary',
+              onSelect && 'group-hover:text-bolt-elements-item-contentAccent transition-colors',
+            )}
+          >
+            {repository.name}
+          </h5>
+        </div>
+      </div>
+    );
+  }
+
+  function RepositoryDetails({ size, formatSize, formatTimeAgo }) {
+    return (
+      <div className="flex items-center gap-4">
+        {size && <span>{formatSize(size * 1024)}</span>}
+        <span className="flex items-center gap-1 text-xs text-bolt-elements-textTertiary">
+          <Clock className="w-3 h-3" />
+          {formatTimeAgo()}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <Component
@@ -214,16 +231,15 @@ export function RepositoryCard({
       )}
 
       <div className="space-y-3">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2">
-            <GitBranch className="w-4 h-4 text-bolt-elements-icon-tertiary" />
-            <h5
-              className={classNames(
-                'text-sm font-medium text-bolt-elements-textPrimary',
-                onSelect && 'group-hover:text-bolt-elements-item-contentAccent transition-colors',
-              )}
-            >
-              {repository.name}
+        <RepositoryHeader repository={repository} onSelect={onSelect} />
+        <RepositoryDetails
+          size={repository.size}
+          formatSize={formatSize}
+          formatTimeAgo={formatTimeAgo}
+        />
+      </div>
+    </Component>
+  );
             </h5>
             {repository.fork && (
               <span title="Forked repository">

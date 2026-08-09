@@ -6,6 +6,26 @@ interface GitHubRepositoryCardProps {
   onClone?: (repo: GitHubRepoInfo) => void;
 }
 
+function RepositoryHeader({ repo }: { repo: GitHubRepoInfo }) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="i-ph:git-repository w-4 h-4 text-bolt-elements-icon-info" />
+      <h5 className="text-sm font-medium text-bolt-elements-textPrimary group-hover:text-bolt-elements-item-contentAccent transition-colors">
+        {repo.name}
+      </h5>
+      {repo.private && (
+        <div className="i-ph:lock w-3 h-3 text-bolt-elements-textTertiary" title="Private repository" />
+      )}
+      {repo.fork && (
+        <div className="i-ph:git-fork w-3 h-3 text-bolt-elements-textTertiary" title="Forked repository" />
+      )}
+      {repo.archived && (
+        <div className="i-ph:archive w-3 h-3 text-bolt-elements-textTertiary" title="Archived repository" />
+      )}
+    </div>
+  );
+}
+
 export function GitHubRepositoryCard({ repo, onClone }: GitHubRepositoryCardProps) {
   return (
     <a
@@ -18,21 +38,7 @@ export function GitHubRepositoryCard({ repo, onClone }: GitHubRepositoryCardProp
       <div className="flex flex-col h-full">
         <div className="flex-1 space-y-3">
           <div className="flex items-start justify-between">
-            <div className="flex items-center gap-2">
-              <div className="i-ph:git-repository w-4 h-4 text-bolt-elements-icon-info" />
-              <h5 className="text-sm font-medium text-bolt-elements-textPrimary group-hover:text-bolt-elements-item-contentAccent transition-colors">
-                {repo.name}
-              </h5>
-              {repo.private && (
-                <div className="i-ph:lock w-3 h-3 text-bolt-elements-textTertiary" title="Private repository" />
-              )}
-              {repo.fork && (
-                <div className="i-ph:git-fork w-3 h-3 text-bolt-elements-textTertiary" title="Forked repository" />
-              )}
-              {repo.archived && (
-                <div className="i-ph:archive w-3 h-3 text-bolt-elements-textTertiary" title="Archived repository" />
-              )}
-            </div>
+            <RepositoryHeader repo={repo} />
             <div className="flex items-center gap-3 text-xs text-bolt-elements-textSecondary">
               <span className="flex items-center gap-1" title="Stars">
                 <div className="i-ph:star w-3.5 h-3.5 text-bolt-elements-icon-warning" />

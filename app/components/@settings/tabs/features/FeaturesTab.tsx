@@ -19,6 +19,80 @@ interface FeatureToggle {
 }
 
 const FeatureCard = memo(
+  const FeatureBadges = ({
+    beta,
+    experimental,
+  }: {
+    beta?: boolean;
+    experimental?: boolean;
+  }) => (
+    <>
+      {beta && (
+        <span className="px-2 py-0.5 text-xs rounded-full bg-blue-500/10 text-blue-500 font-medium">
+          Beta
+        </span>
+      )}
+      {experimental && (
+        <span className="px-2 py-0.5 text-xs rounded-full bg-orange-500/10 text-orange-500 font-medium">
+          Experimental
+        </span>
+      )}
+    </>
+  );
+
+  const FeatureHeader = ({
+    feature,
+    onToggle,
+  }: {
+    feature: FeatureToggle;
+    onToggle: (id: string, enabled: boolean) => void;
+  }) => (
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <div
+          className={classNames(
+            feature.icon,
+            'w-5 h-5 text-bolt-elements-textSecondary'
+          )}
+        />
+        <div className="flex items-center gap-2">
+          <h4 className="font-medium text-bolt-elements-textPrimary">
+            {feature.title}
+          </h4>
+          <FeatureBadges
+            beta={feature.beta}
+            experimental={feature.experimental}
+          />
+        </div>
+      </div>
+      <Switch
+        checked={feature.enabled}
+        onCheckedChange={(checked) =>
+          onToggle(feature.id, checked)
+        }
+      />
+    </div>
+  );
+
+  const FeatureDescription = ({
+    description,
+    tooltip,
+  }: {
+    description: string;
+    tooltip?: string;
+  }) => (
+    <>
+      <p className="mt-2 text-sm text-bolt-elements-textSecondary">
+        {description}
+      </p>
+      {tooltip && (
+        <p className="mt-1 text-xs text-bolt-elements-textTertiary">
+          {tooltip}
+        </p>
+      )}
+    </>
+  );
+
   ({
     feature,
     index,
@@ -36,32 +110,18 @@ const FeatureCard = memo(
         'bg-bolt-elements-background-depth-2',
         'hover:bg-bolt-elements-background-depth-3',
         'transition-colors duration-200',
-        'rounded-lg overflow-hidden',
+        'rounded-lg overflow-hidden'
       )}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
     >
       <div className="p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className={classNames(feature.icon, 'w-5 h-5 text-bolt-elements-textSecondary')} />
-            <div className="flex items-center gap-2">
-              <h4 className="font-medium text-bolt-elements-textPrimary">{feature.title}</h4>
-              {feature.beta && (
-                <span className="px-2 py-0.5 text-xs rounded-full bg-blue-500/10 text-blue-500 font-medium">Beta</span>
-              )}
-              {feature.experimental && (
-                <span className="px-2 py-0.5 text-xs rounded-full bg-orange-500/10 text-orange-500 font-medium">
-                  Experimental
-                </span>
-              )}
-            </div>
-          </div>
-          <Switch checked={feature.enabled} onCheckedChange={(checked) => onToggle(feature.id, checked)} />
-        </div>
-        <p className="mt-2 text-sm text-bolt-elements-textSecondary">{feature.description}</p>
-        {feature.tooltip && <p className="mt-1 text-xs text-bolt-elements-textTertiary">{feature.tooltip}</p>}
+        <FeatureHeader feature={feature} onToggle={onToggle} />
+        <FeatureDescription
+          description={feature.description}
+          tooltip={feature.tooltip}
+        />
       </div>
     </motion.div>
   ),

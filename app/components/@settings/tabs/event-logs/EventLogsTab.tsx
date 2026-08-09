@@ -184,29 +184,34 @@ const LogEntryItem = ({ log, isExpanded: forceExpanded, use24Hour, showTimestamp
           {details.response && (
             <div className="flex flex-col gap-1">
               <div className="text-xs font-medium text-gray-700 dark:text-gray-300">Response:</div>
-              <pre className="text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 rounded p-2 whitespace-pre-wrap">
-                {JSON.stringify(details.response, null, 2)}
-              </pre>
-            </div>
-          )}
-          {details.error && (
-            <div className="flex flex-col gap-1">
-              <div className="text-xs font-medium text-red-500">Error:</div>
-              <pre className="text-xs text-red-400 bg-red-50 dark:bg-red-500/10 rounded p-2 whitespace-pre-wrap">
-                {JSON.stringify(details.error, null, 2)}
-              </pre>
-            </div>
-          )}
-        </div>
-      );
-    }
+  const ResponseDetails = ({ response }) => (
+    <div className="flex flex-col gap-1">
+      <pre className="text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 rounded p-2 whitespace-pre-wrap">
+        {JSON.stringify(response, null, 2)}
+      </pre>
+    </div>
+  );
 
-    return (
+  const ErrorDetails = ({ error }) => (
+    <div className="flex flex-col gap-1">
+      <div className="text-xs font-medium text-red-500">Error:</div>
+      <pre className="text-xs text-red-400 bg-red-50 dark:bg-red-500/10 rounded p-2 whitespace-pre-wrap">
+        {JSON.stringify(error, null, 2)}
+      </pre>
+    </div>
+  );
+
+  const LogDetails = ({ details }) =>
+    details.response || details.error ? (
+      <div className="flex flex-col gap-2">
+        {details.response && <ResponseDetails response={details.response} />}
+        {details.error && <ErrorDetails error={details.error} />}
+      </div>
+    ) : (
       <pre className="text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 rounded whitespace-pre-wrap">
         {JSON.stringify(details, null, 2)}
       </pre>
     );
-  };
 
   return (
     <motion.div
@@ -234,7 +239,14 @@ const LogEntryItem = ({ log, isExpanded: forceExpanded, use24Hour, showTimestamp
                 >
                   {localExpanded ? 'Hide' : 'Show'} Details
                 </button>
-                {localExpanded && renderDetails(log.details)}
+                {localExpanded && <LogDetails details={log.details} />}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
               </>
             )}
             <div className="flex items-center gap-2">
@@ -861,24 +873,7 @@ export function EventLogsTab() {
       <div className="flex items-center justify-between">
         <DropdownMenu.Root open={showLevelFilter} onOpenChange={setShowLevelFilter}>
           <DropdownMenu.Trigger asChild>
-            <button
-              className={classNames(
-                'flex items-center gap-2',
-                'rounded-lg px-3 py-1.5',
-                'text-sm text-gray-900 dark:text-white',
-                'bg-[#FAFAFA] dark:bg-[#0A0A0A]',
-                'border border-[#E5E5E5] dark:border-[#1A1A1A]',
-                'hover:bg-purple-500/10 dark:hover:bg-purple-500/20',
-                'transition-all duration-200',
-              )}
-            >
-              <span
-                className={classNames('text-lg', selectedLevelOption?.icon || 'i-ph:funnel')}
-                style={{ color: selectedLevelOption?.color }}
-              />
-              {selectedLevelOption?.label || 'All Types'}
-              <span className="i-ph:caret-down text-lg text-gray-500 dark:text-gray-400" />
-            </button>
+            <LevelFilterToggle selectedLevelOption={selectedLevelOption} />
           </DropdownMenu.Trigger>
 
           <DropdownMenu.Portal>

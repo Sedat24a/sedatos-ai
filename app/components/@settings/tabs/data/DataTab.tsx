@@ -264,19 +264,6 @@ export function DataTab() {
         confirmLabel="Export Selected"
       />
 
-      {/* Chats Selection Dialog */}
-      <SelectionDialog
-        isOpen={showChatsSelection}
-        onClose={() => setShowChatsSelection(false)}
-        title="Select Chats to Export"
-        items={chatItems}
-        onConfirm={(selectedIds) => {
-          handleExportSelectedChats(selectedIds);
-          setShowChatsSelection(false);
-        }}
-        confirmLabel="Export Selected"
-      />
-
       {/* Chats Section */}
       <div>
         <h2 className="text-xl font-semibold mb-4 text-bolt-elements-textPrimary">Chats</h2>
@@ -287,31 +274,10 @@ export function DataTab() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center mb-2">
-                  <motion.div className="text-accent-500 mr-2" whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                    <div className="i-ph-download-duotone w-5 h-5" />
-                  </motion.div>
-                  <CardTitle className="text-lg group-hover:text-bolt-elements-item-contentAccent transition-colors">
-                    Export All Chats
-                  </CardTitle>
-                </div>
-                <CardDescription>Export all your chats to a JSON file.</CardDescription>
-              </CardHeader>
-              <CardFooter>
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="w-full">
-                  <Button
-                    onClick={async () => {
-                      try {
-                        if (!db) {
-                          toast.error('Database not available');
-                          return;
-                        }
-
-                        console.log('Database information:', {
-                          name: db.name,
-                          version: db.version,
+            <ExportAllChatsCard db={db} toast={toast} />
+          </div>
+        )}
+      </div>
                           objectStoreNames: Array.from(db.objectStoreNames),
                         });
 

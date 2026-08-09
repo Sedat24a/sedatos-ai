@@ -327,32 +327,34 @@ export function DataVisualization({ chats }: DataVisualizationProps) {
 
   const statClasses = classNames('text-3xl font-bold text-bolt-elements-textPrimary', 'flex items-center gap-3');
 
+  const StatCard = ({ title, icon, value }) => (
+    <div className={cardClasses}>
+      <h3 className="text-lg font-medium text-bolt-elements-textPrimary mb-4">{title}</h3>
+      {icon}
+      <span className={statClasses}>{value}</span>
+    </div>
+  );
+
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className={cardClasses}>
-          <h3 className="text-lg font-medium text-bolt-elements-textPrimary mb-4">Total Chats</h3>
-          <div className={statClasses}>
-            <div className="i-ph-chats-duotone w-8 h-8 text-indigo-500 dark:text-indigo-400" />
-            <span>{chats.length}</span>
-          </div>
-        </div>
+        <StatCard
+          title="Total Chats"
+          icon={<div className="i-ph-chats-duotone w-8 h-8 text-indigo-500 dark:text-indigo-400" />}
+          value={chats.length}
+        />
 
-        <div className={cardClasses}>
-          <h3 className="text-lg font-medium text-bolt-elements-textPrimary mb-4">Total Messages</h3>
-          <div className={statClasses}>
-            <div className="i-ph-chat-text-duotone w-8 h-8 text-pink-500 dark:text-pink-400" />
-            <span>{Object.values(messagesByRole).reduce((sum, count) => sum + count, 0)}</span>
-          </div>
-        </div>
+        <StatCard
+          title="Total Messages"
+          icon={<div className="i-ph-chat-text-duotone w-8 h-8 text-pink-500 dark:text-pink-400" />}
+          value={Object.values(messagesByRole).reduce((sum, count) => sum + count, 0)}
+        />
 
-        <div className={cardClasses}>
-          <h3 className="text-lg font-medium text-bolt-elements-textPrimary mb-4">Avg. Messages/Chat</h3>
-          <div className={statClasses}>
-            <div className="i-ph-chart-bar-duotone w-8 h-8 text-green-500 dark:text-green-400" />
-            <span>{averageMessagesPerChat.toFixed(1)}</span>
-          </div>
-        </div>
+        <StatCard
+          title="Avg. Messages/Chat"
+          icon={<div className="i-ph-chart-bar-duotone w-8 h-8 text-green-500 dark:text-green-400" />}
+          value={averageMessagesPerChat.toFixed(1)}
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

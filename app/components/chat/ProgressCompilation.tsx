@@ -51,15 +51,12 @@ export default function ProgressCompilation({ data }: { data?: ProgressAnnotatio
           )}
         >
           <div className="flex-1">
-            <AnimatePresence>
-              {expanded ? (
-                <motion.div
-                  className="actions"
-                  initial={{ height: 0 }}
-                  animate={{ height: 'auto' }}
-                  exit={{ height: '0px' }}
-                  transition={{ duration: 0.15 }}
-                >
+            <ExpandableActions expanded={expanded} />
+          </div>
+        </div>
+      </div>
+    </AnimatePresence>
+  );
                   {progressList.map((x, i) => {
                     return <ProgressItem key={i} progress={x} />;
                   })}
