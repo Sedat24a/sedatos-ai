@@ -37,7 +37,7 @@ const NetlifyLogo = () => (
 // Add new interface for site actions
 interface SiteAction {
   name: string;
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   action: (siteId: string) => Promise<void>;
   requiresConfirmation?: boolean;
   variant?: 'default' | 'destructive' | 'outline';
@@ -73,7 +73,7 @@ export default function NetlifyConnection() {
     {
       name: 'Clear Cache',
       icon: ArrowPathIcon,
-      action: async (siteId: string) => {
+      action: async (siteId: string): Promise<void> => {
         try {
           // Try to get site details first to check for build hooks
           const siteResponse = await fetch(`https://api.netlify.com/api/v1/sites/${siteId}`, {
@@ -93,7 +93,14 @@ export default function NetlifyConnection() {
             throw new Error(`Failed to get site details: ${errorText}`);
           }
 
-          const siteData = (await siteResponse.json()) as any;
+          const rawSiteData = (await siteResponse.json()) as unknown;
+          if (typeof rawSiteData !== 'object' || rawSiteData === null) {
+            throw new Error('Invalid site data');
+          }
+          const siteData = rawSiteData as {
+            plan?: string;
+            build_settings?: { repo_url?: string };
+          };
 
           // Check if this looks like a free account (limited features)
           const isFreeAccount = !siteData.plan || siteData.plan === 'free' || siteData.plan === 'starter';
@@ -119,6 +126,7 @@ export default function NetlifyConnection() {
               // Often indicates free account limitation
               toast.warning('Build trigger failed. This feature may not be available on free accounts.');
               return;
+            }
             }
           }
 
@@ -168,7 +176,7 @@ export default function NetlifyConnection() {
             throw new Error('Failed to get site details');
           }
 
-          const siteData = (await siteResponse.json()) as any;
+          const siteData = (await siteResponse.json()) as { plan?: string };
           const isFreeAccount = !siteData.plan || siteData.plan === 'free' || siteData.plan === 'starter';
 
           // Get environment variables
@@ -179,7 +187,7 @@ export default function NetlifyConnection() {
           });
 
           if (envResponse.ok) {
-            const envVars = (await envResponse.json()) as any[];
+            const envVars = (await envResponse.json()) as unknown[];
             toast.success(`Environment variables loaded: ${envVars.length} variables`);
           } else if (envResponse.status === 404) {
             if (isFreeAccount) {
@@ -214,7 +222,7 @@ export default function NetlifyConnection() {
             throw new Error('Failed to trigger build');
           }
 
-          const buildData = (await buildResponse.json()) as any;
+          const buildData = await buildResponse.json() as { id: string };
           toast.success(`Build triggered successfully! ID: ${buildData.id}`);
         } catch (err: unknown) {
           const error = err instanceof Error ? err.message : 'Unknown error';
@@ -225,7 +233,7 @@ export default function NetlifyConnection() {
     {
       name: 'View Functions',
       icon: CodeBracketIcon,
-      action: async (siteId: string) => {
+      action: async (siteId: string): Promise<void> => {
         try {
           // Get site info first to check account type
           const siteResponse = await fetch(`https://api.netlify.com/api/v1/sites/${siteId}`, {
@@ -238,7 +246,7 @@ export default function NetlifyConnection() {
             throw new Error('Failed to get site details');
           }
 
-          const siteData = (await siteResponse.json()) as any;
+          const siteData = (await siteResponse.json()) as { plan?: string };
           const isFreeAccount = !siteData.plan || siteData.plan === 'free' || siteData.plan === 'starter';
 
           const functionsResponse = await fetch(`https://api.netlify.com/api/v1/sites/${siteId}/functions`, {
@@ -248,7 +256,7 @@ export default function NetlifyConnection() {
           });
 
           if (functionsResponse.ok) {
-            const functions = (await functionsResponse.json()) as any[];
+            const functions = (await functionsResponse.json()) as unknown[];
             toast.success(`Site has ${functions.length} serverless functions`);
           } else if (functionsResponse.status === 404) {
             if (isFreeAccount) {
@@ -282,7 +290,7 @@ export default function NetlifyConnection() {
             throw new Error('Failed to get site details');
           }
 
-          const siteData = (await siteResponse.json()) as any;
+          const siteData = await siteResponse.json() as { plan?: string; name: string; state?: string };
           const isFreeAccount = !siteData.plan || siteData.plan === 'free' || siteData.plan === 'starter';
 
           // Get site traffic data (if available)

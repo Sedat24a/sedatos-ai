@@ -52,7 +52,7 @@ export const Markdown = memo(
             const elementDataAttr = node?.properties.dataElement as string;
 
             // Parse the element data if it exists
-            let elementData: any = null;
+            let elementData: unknown = null;
 
             if (elementDataAttr) {
               try {
@@ -156,7 +156,7 @@ export const Markdown = memo(
                           type: 'text',
                           text: `[Model: ${model}]\n\n[Provider: ${provider?.name}]\n\n${message}`,
                         },
-                      ] as any,
+                      ],
                       role: 'user',
                     });
                     console.log('Message appended:', message);
@@ -169,7 +169,7 @@ export const Markdown = memo(
                           type: 'text',
                           text: `[Model: ${model}]\n\n[Provider: ${provider?.name}]\n\n${message}`,
                         },
-                      ] as any,
+                      ],
                       role: 'user',
                     });
                   } else if (type === 'link' && typeof href === 'string') {

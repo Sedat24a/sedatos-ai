@@ -193,26 +193,41 @@ export function useVercelDeploy() {
         }),
       });
 
-      const data = (await response.json()) as any;
+      type VercelDeployResponse = {
+        deploy?: { url: string };
+        project?: { id: string };
+        error?: string;
+      };
 
-      if (!response.ok || !data.deploy || !data.project) {
-        console.error('Invalid deploy response:', data);
+      function isVercelDeployResponse(data: unknown): data is VercelDeployResponse {
+        return (
+          typeof data === 'object' &&
+          data !== null &&
+          ('deploy' in data ? (data as any).deploy && typeof (data as any).deploy.url === 'string' : true) &&
+          ('project' in data ? (data as any).project && typeof (data as any).project.id === 'string' : true)
+        );
+      }
+
+      const rawData = await response.json();
+
+      if (!response.ok || !isVercelDeployResponse(rawData) || !rawData.deploy || !rawData.project) {
+        console.error('Invalid deploy response:', rawData);
 
         // Notify that deployment failed
         deployArtifact.runner.handleDeployAction('deploying', 'failed', {
-          error: data.error || 'Invalid deployment response',
+          error: isVercelDeployResponse(rawData) ? rawData.error || 'Invalid deployment response' : 'Invalid deployment response',
           source: 'vercel',
         });
-        throw new Error(data.error || 'Invalid deployment response');
+        throw new Error(isVercelDeployResponse(rawData) ? rawData.error || 'Invalid deployment response' : 'Invalid deployment response');
       }
 
-      if (data.project) {
-        localStorage.setItem(`vercel-project-${currentChatId}`, data.project.id);
+      if (rawData.project) {
+        localStorage.setItem(`vercel-project-${currentChatId}`, rawData.project.id);
       }
 
       // Notify that deployment completed successfully
       deployArtifact.runner.handleDeployAction('complete', 'complete', {
-        url: data.deploy.url,
+        url: rawData.deploy.url,
         source: 'vercel',
       });
 

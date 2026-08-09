@@ -137,6 +137,17 @@ export function useNetlifyDeploy() {
         return files;
       }
 
+      interface DeployResponse {
+        deploy: { id: string };
+        site: { id: string };
+        error?: string;
+      }
+
+      interface DeploymentStatus {
+        state: 'ready' | 'uploaded' | 'error' | string;
+        error_message?: string;
+      }
+
       const fileContents = await getAllFiles(finalBuildPath);
 
       // Use chatId instead of artifact.id
@@ -155,7 +166,7 @@ export function useNetlifyDeploy() {
         }),
       });
 
-      const data = (await response.json()) as any;
+      const data = (await response.json()) as DeployResponse;
 
       if (!response.ok || !data.deploy || !data.site) {
         console.error('Invalid deploy response:', data);
@@ -170,7 +181,7 @@ export function useNetlifyDeploy() {
 
       const maxAttempts = 20; // 2 minutes timeout
       let attempts = 0;
-      let deploymentStatus;
+      let deploymentStatus: DeploymentStatus;
 
       while (attempts < maxAttempts) {
         try {
@@ -183,7 +194,7 @@ export function useNetlifyDeploy() {
             },
           );
 
-          deploymentStatus = (await statusResponse.json()) as any;
+          deploymentStatus = (await statusResponse.json()) as DeploymentStatus;
 
           if (deploymentStatus.state === 'ready' || deploymentStatus.state === 'uploaded') {
             break;

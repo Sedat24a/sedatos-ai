@@ -8,7 +8,7 @@ interface CacheEntry {
   size: number;
   timestamp: number;
   lastAccessed: number;
-  data: any;
+  data: unknown;
 }
 
 interface CacheStats {
