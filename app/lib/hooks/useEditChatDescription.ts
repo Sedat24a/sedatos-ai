@@ -15,32 +15,8 @@ interface EditChatDescriptionOptions {
   syncWithGlobalStore?: boolean;
 }
 
-type EditChatDescriptionHook = {
-  editing: boolean;
-  handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleBlur: () => Promise<void>;
-  handleSubmit: (event: React.FormEvent) => Promise<void>;
-  handleKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => Promise<void>;
-  currentDescription: string;
-  toggleEditMode: () => void;
-};
-
-/**
- * Hook to manage the state and behavior for editing chat descriptions.
- *
- * Offers functions to:
- * - Switch between edit and view modes.
- * - Manage input changes, blur, and form submission events.
- * - Save updates to IndexedDB and optionally to the global application state.
- *
- * @param {Object} options
- * @param {string} options.initialDescription - The current chat description.
- * @param {string} options.customChatId - Optional ID for updating the description via the sidebar.
- * @param {boolean} options.syncWithGlobalStore - Flag to indicate global description store synchronization.
- * @returns {EditChatDescriptionHook} Methods and state for managing description edits.
- */
 export function useEditChatDescription({
-  initialDescription = descriptionStore.get()!,
+  initialDescription = descriptionStore.get() ?? '',
   customChatId,
   syncWithGlobalStore,
 }: EditChatDescriptionOptions): EditChatDescriptionHook {

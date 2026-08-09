@@ -28,7 +28,7 @@ export const Slider = genericMemo(<T,>({ selected, options, setSelected }: Slide
       </SliderButton>
 
       {options.middle && (
-        <SliderButton selected={isMiddleSelected} setSelected={() => setSelected?.(options.middle!.value)}>
+        <SliderButton selected={isMiddleSelected} setSelected={() => setSelected?.(options.middle?.value)}>
           {options.middle.text}
         </SliderButton>
       )}

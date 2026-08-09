@@ -93,7 +93,7 @@ async function handleProxyRequest(request: Request, path: string | undefined) {
     // Only forward allowed headers
     for (const header of ALLOW_HEADERS) {
       if (request.headers.has(header)) {
-        headers.set(header, request.headers.get(header)!);
+        headers.set(header, request.headers.get(header) ?? '');
       }
     }
 
@@ -146,8 +146,9 @@ async function handleProxyRequest(request: Request, path: string | undefined) {
         continue;
       }
 
-      if (response.headers.has(header)) {
-        responseHeaders.set(header, response.headers.get(header)!);
+      const headerValue = response.headers.get(header);
+      if (headerValue !== null) {
+        responseHeaders.set(header, headerValue);
       }
     }
 

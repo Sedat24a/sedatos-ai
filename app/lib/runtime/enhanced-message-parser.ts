@@ -35,57 +35,7 @@ export class EnhancedStreamingMessageParser extends StreamingMessageParser {
   parse(messageId: string, input: string): string {
     // First try the normal parsing
     let output = super.parse(messageId, input);
-
-    // If no artifacts were detected, check for code blocks that should be files
-    if (!this._hasDetectedArtifacts(input)) {
-      const enhancedInput = this._detectAndWrapCodeBlocks(messageId, input);
-
-      if (enhancedInput !== input) {
-        // Reset and reparse with enhanced input
-        this.reset();
-        output = super.parse(messageId, enhancedInput);
-      }
-    }
-
-    return output;
-  }
-
-  private _hasDetectedArtifacts(input: string): boolean {
-    return input.includes('<boltArtifact') || input.includes('</boltArtifact>');
-  }
-
-  private _detectAndWrapCodeBlocks(messageId: string, input: string): string {
-    // Initialize processed blocks for this message if not exists
-    if (!this._processedCodeBlocks.has(messageId)) {
-      this._processedCodeBlocks.set(messageId, new Set());
-    }
-
-    const processed = this._processedCodeBlocks.get(messageId)!;
-
-    let enhanced = input;
-
-    // First, detect and handle shell commands separately
-    enhanced = this._detectAndWrapShellCommands(messageId, enhanced, processed);
-
-    // Optimized regex patterns with better performance
-    const patterns = [
-      // Pattern 1: File path followed by code block (most common, check first)
-      {
-        regex: /(?:^|\n)([\/\w\-\.]+\.\w+):?\s*\n+```(\w*)\n([\s\S]*?)```/gim,
-        type: 'file_path',
-      },
-
-      // Pattern 2: Explicit file creation mentions
-      {
-        regex:
-          /(?:create|update|modify|edit|write|add|generate|here'?s?|file:?)\s+(?:a\s+)?(?:new\s+)?(?:file\s+)?(?:called\s+)?[`'"]*([\/\w\-\.]+\.\w+)[`'"]*:?\s*\n+```(\w*)\n([\s\S]*?)```/gi,
-        type: 'explicit_create',
-      },
-
-      // Pattern 3: Code blocks with filename comments
-      {
-        regex: /```(\w*)\n(?:\/\/|#|<!--)\s*(?:file:?|filename:?)\s*([\/\w\-\.]+\.\w+).*?\n([\s\S]*?)```/gi,
-        type: 'comment_filename',
+  ```(\w*)\n([\s\S]*?)
       },
 
       // Pattern 4: Code block with "in <filename>" context

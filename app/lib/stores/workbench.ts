@@ -632,7 +632,7 @@ export class WorkbenchStore {
           let currentFolder = zip;
 
           for (let i = 0; i < pathSegments.length - 1; i++) {
-            currentFolder = currentFolder.folder(pathSegments[i])!;
+            currentFolder = currentFolder.folder(pathSegments[i]) ?? currentFolder;
           }
           currentFolder.file(pathSegments[pathSegments.length - 1], dirent.content);
         } else {
@@ -827,10 +827,10 @@ export class WorkbenchStore {
               repo: repo.name,
               base_tree: latestCommitSha,
               tree: validBlobs.map((blob) => ({
-                path: blob!.path,
+                path: blob?.path,
                 mode: '100644',
                 type: 'blob',
-                sha: blob!.sha,
+                sha: blob?.sha,
               })),
             });
 

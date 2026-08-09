@@ -5,18 +5,18 @@ import { useEditChatDescription } from '~/lib/hooks';
 import { description as descriptionStore } from '~/lib/persistence';
 
 export function ChatDescription() {
-  const initialDescription = useStore(descriptionStore)!;
+  const initialDescription = useStore(descriptionStore);
+
+  if (!initialDescription) {
+    // doing this to prevent showing edit button until chat description is set
+    return null;
+  }
 
   const { editing, handleChange, handleBlur, handleSubmit, handleKeyDown, currentDescription, toggleEditMode } =
     useEditChatDescription({
       initialDescription,
       syncWithGlobalStore: true,
     });
-
-  if (!initialDescription) {
-    // doing this to prevent showing edit button until chat description is set
-    return null;
-  }
 
   return (
     <div className="flex items-center justify-center">

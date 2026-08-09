@@ -3,5 +3,8 @@ import { startTransition } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 
 startTransition(() => {
-  hydrateRoot(document.getElementById('root')!, <RemixBrowser />);
+  const rootElement = document.getElementById('root');
+  if (rootElement) {
+    hydrateRoot(rootElement, <RemixBrowser />);
+  }
 });

@@ -90,7 +90,7 @@ async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 3)
     }
   }
 
-  throw lastError!;
+  throw lastError ? lastError : new Error('Failed to fetch after retries');
 }
 
 export class GitLabApiService {

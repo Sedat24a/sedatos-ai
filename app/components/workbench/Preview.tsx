@@ -295,8 +295,9 @@ export const Preview = memo(({ setSelectedElement }: PreviewProps) => {
       if (resizingState.current.pointerId !== null) {
         const handles = document.querySelectorAll('.resize-handle-left, .resize-handle-right');
         handles.forEach((handle) => {
-          if ((handle as HTMLElement).hasPointerCapture?.(resizingState.current.pointerId!)) {
-            (handle as HTMLElement).releasePointerCapture(resizingState.current.pointerId!);
+          const pid = resizingState.current.pointerId;
+          if (pid != null && (handle as HTMLElement).hasPointerCapture?.(pid)) {
+            (handle as HTMLElement).releasePointerCapture(pid);
           }
         });
 

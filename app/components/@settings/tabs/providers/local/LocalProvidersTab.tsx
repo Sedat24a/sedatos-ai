@@ -452,7 +452,7 @@ export default function LocalProvidersTab() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => fetchLMStudioModels(provider.settings.baseUrl!)}
+                        onClick={() => provider.settings.baseUrl ? fetchLMStudioModels(provider.settings.baseUrl) : undefined}
                         disabled={isLoadingLMStudioModels}
                         className="bg-transparent hover:bg-bolt-elements-background-depth-2"
                       >
