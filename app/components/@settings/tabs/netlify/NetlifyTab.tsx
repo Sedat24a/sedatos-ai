@@ -51,7 +51,7 @@ export default function NetlifyTab() {
   const [connectionTest, setConnectionTest] = useState<ConnectionTestResult | null>(null);
 
   // Connection testing function
-  const testConnection = async () => {
+  const testConnection = async (): Promise<void> => {
     if (!connection.token) {
       setConnectionTest({
         status: 'error',
@@ -74,7 +74,7 @@ export default function NetlifyTab() {
       });
 
       if (response.ok) {
-        const data = (await response.json()) as any;
+        const data: { email: string } = await response.json();
         setConnectionTest({
           status: 'success',
           message: `Connected successfully as ${data.email}`,
@@ -87,7 +87,7 @@ export default function NetlifyTab() {
           timestamp: Date.now(),
         });
       }
-    } catch (error) {
+    } catch (error: unknown) {
       setConnectionTest({
         status: 'error',
         message: `Connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
@@ -123,7 +123,11 @@ export default function NetlifyTab() {
             throw new Error(`Failed to get site details: ${errorText}`);
           }
 
-          const siteData = (await siteResponse.json()) as any;
+          const siteDataUnknown: unknown = await siteResponse.json();
+          if (typeof siteDataUnknown !== 'object' || siteDataUnknown === null) {
+            throw new Error('Failed to parse site data');
+          }
+          const siteData = siteDataUnknown as { plan?: string; build_settings?: { repo_url?: string } };
 
           // Check if this looks like a free account (limited features)
           const isFreeAccount = !siteData.plan || siteData.plan === 'free' || siteData.plan === 'starter';
@@ -187,7 +191,7 @@ export default function NetlifyTab() {
     {
       name: 'Manage Environment',
       icon: 'i-ph:gear',
-      action: async (siteId: string) => {
+      action: async (siteId: string): Promise<void> => {
         try {
           setIsActionLoading(true);
 
@@ -202,7 +206,7 @@ export default function NetlifyTab() {
             throw new Error('Failed to get site details');
           }
 
-          const siteData = (await siteResponse.json()) as any;
+          const siteData = (await siteResponse.json()) as { plan?: string };
           const isFreeAccount = !siteData.plan || siteData.plan === 'free' || siteData.plan === 'starter';
 
           // Get environment variables
@@ -213,7 +217,7 @@ export default function NetlifyTab() {
           });
 
           if (envResponse.ok) {
-            const envVars = (await envResponse.json()) as any[];
+            const envVars = (await envResponse.json()) as unknown[];
             toast.success(`Environment variables loaded: ${envVars.length} variables`);
           } else if (envResponse.status === 404) {
             if (isFreeAccount) {
@@ -252,7 +256,7 @@ export default function NetlifyTab() {
             throw new Error('Failed to trigger build');
           }
 
-          const buildData = (await buildResponse.json()) as any;
+          const buildData = (await buildResponse.json()) as { id: string };
           toast.success(`Build triggered successfully! ID: ${buildData.id}`);
         } catch (err: unknown) {
           const error = err instanceof Error ? err.message : 'Unknown error';
@@ -280,7 +284,7 @@ export default function NetlifyTab() {
             throw new Error('Failed to get site details');
           }
 
-          const siteData = (await siteResponse.json()) as any;
+          const siteData = (await siteResponse.json()) as { plan?: string; name?: string; state?: string };
           const isFreeAccount = !siteData.plan || siteData.plan === 'free' || siteData.plan === 'starter';
 
           const functionsResponse = await fetch(`https://api.netlify.com/api/v1/sites/${siteId}/functions`, {
@@ -290,7 +294,7 @@ export default function NetlifyTab() {
           });
 
           if (functionsResponse.ok) {
-            const functions = (await functionsResponse.json()) as any[];
+            const functions = (await functionsResponse.json()) as unknown[];
             toast.success(`Site has ${functions.length} serverless functions`);
           } else if (functionsResponse.status === 404) {
             if (isFreeAccount) {
@@ -328,7 +332,7 @@ export default function NetlifyTab() {
             throw new Error('Failed to get site details');
           }
 
-          const siteData = (await siteResponse.json()) as any;
+          const siteData = (await siteResponse.json()) as { plan?: string; name?: string; state?: string };
           const isFreeAccount = !siteData.plan || siteData.plan === 'free' || siteData.plan === 'starter';
 
           // Get site traffic data (if available)
@@ -352,8 +356,18 @@ export default function NetlifyTab() {
             const errorText = await analyticsResponse.text();
 
             if (isFreeAccount) {
-              toast.info(
-                'Analytics unavailable on free accounts. Site info: ' +
+              toast.info(`Analytics unavailable on free accounts. Site info: ${siteData.name} - Status: ${siteData.state || 'Unknown'}`);
+            } else {
+              toast.error(`Failed to load analytics: ${errorText}`);
+            }
+          }
+        } catch (err: unknown) {
+          const error = err instanceof Error ? err.message : 'Unknown error';
+          toast.error(`Failed to load analytics: ${error}`);
+        } finally {
+          setIsActionLoading(false);
+        }
+      },
                   `${siteData.name} (${siteData.state || 'Unknown'})`,
               );
             } else {
@@ -1159,7 +1173,7 @@ export default function NetlifyTab() {
                         </h4>
                       </div>
                       <div className="space-y-2">
-                        {connection.stats.builds.slice(0, 8).map((build: any) => (
+                        {connection.stats.builds.slice(0, 8).map((build: { id: string; done: boolean; created_at: string; commit_ref?: string }) => (
                           <div
                             key={build.id}
                             className="bg-bolt-elements-background dark:bg-bolt-elements-background-depth-1 border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor rounded-lg p-3"

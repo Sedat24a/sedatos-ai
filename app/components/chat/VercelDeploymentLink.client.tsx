@@ -39,14 +39,16 @@ export function VercelDeploymentLink() {
           throw new Error(`Failed to fetch projects: ${projectsResponse.status}`);
         }
 
-        const projectsData = (await projectsResponse.json()) as any;
-        const projects = projectsData.projects || [];
+        interface Project { id: string; name: string; }
+        interface ProjectsResponse { projects?: Project[]; }
+        const projectsData = (await projectsResponse.json()) as ProjectsResponse;
+        const projects: Project[] = projectsData.projects ?? [];
 
         // Extract the chat number from currentChatId
         const chatNumber = currentChatId.split('-')[0];
 
         // Find project by matching the chat number in the name
-        const project = projects.find((p: { name: string | string[] }) => p.name.includes(`bolt-diy-${chatNumber}`));
+        const project = projects.find((p: Project) => p.name.includes(`bolt-diy-${chatNumber}`));
 
         if (project) {
           // Fetch project details including deployments
@@ -59,12 +61,14 @@ export function VercelDeploymentLink() {
           });
 
           if (projectDetailsResponse.ok) {
-            const projectDetails = (await projectDetailsResponse.json()) as any;
+            interface ProjectDetails { targets?: { production?: { alias?: string[] } }; }
+            const projectDetails = (await projectDetailsResponse.json()) as ProjectDetails;
 
             // Try to get URL from production aliases first
-            if (projectDetails.targets?.production?.alias && projectDetails.targets.production.alias.length > 0) {
+            const aliases = projectDetails.targets?.production?.alias;
+            if (aliases && aliases.length > 0) {
               // Find the clean URL (without -projects.vercel.app)
-              const cleanUrl = projectDetails.targets.production.alias.find(
+              const cleanUrl = aliases.find(
                 (a: string) => a.endsWith('.vercel.app') && !a.includes('-projects.vercel.app'),
               );
 
@@ -73,7 +77,7 @@ export function VercelDeploymentLink() {
                 return;
               } else {
                 // If no clean URL found, use the first alias
-                setDeploymentUrl(`https://${projectDetails.targets.production.alias[0]}`);
+                setDeploymentUrl(`https://${aliases[0]}`);
                 return;
               }
             }
@@ -92,10 +96,15 @@ export function VercelDeploymentLink() {
           );
 
           if (deploymentsResponse.ok) {
-            const deploymentsData = (await deploymentsResponse.json()) as any;
+            interface DeploymentEntry { url: string; }
+            interface DeploymentsResponse { deployments?: DeploymentEntry[]; }
+            const deploymentsData = (await deploymentsResponse.json()) as DeploymentsResponse;
 
-            if (deploymentsData.deployments && deploymentsData.deployments.length > 0) {
-              setDeploymentUrl(`https://${deploymentsData.deployments[0].url}`);
+            const latestDeploymentUrl = deploymentsData.deployments && deploymentsData.deployments.length > 0
+              ? deploymentsData.deployments[0].url
+              : undefined;
+            if (latestDeploymentUrl) {
+              setDeploymentUrl(`https://${latestDeploymentUrl}`);
               return;
             }
           }
@@ -106,12 +115,13 @@ export function VercelDeploymentLink() {
           method: 'GET',
         });
 
-        const data = await fallbackResponse.json();
+        interface FallbackResponse { deploy?: { url?: string }; project?: { url?: string }; }
+        const data = (await fallbackResponse.json()) as FallbackResponse;
 
-        if ((data as { deploy?: { url?: string } }).deploy?.url) {
-          setDeploymentUrl((data as { deploy: { url: string } }).deploy.url);
-        } else if ((data as { project?: { url?: string } }).project?.url) {
-          setDeploymentUrl((data as { project: { url: string } }).project.url);
+        if (data.deploy?.url) {
+          setDeploymentUrl(data.deploy.url);
+        } else if (data.project?.url) {
+          setDeploymentUrl(data.project.url);
         }
       } catch (err) {
         console.error('Error fetching Vercel deployment:', err);

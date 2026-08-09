@@ -238,7 +238,6 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
 
         // If we get here, the repo exists - confirm overwrite
         let confirmMessage = `Repository "${repoName}" already exists. Do you want to update it? This will add or modify files in the repository.`;
-
         // Add visibility change warning if needed
         if (existingRepo.private !== isPrivate) {
           const visibilityChange = isPrivate
@@ -263,9 +262,14 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
             private: isPrivate,
           });
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         // 404 means repo doesn't exist, which is what we want for new repos
-        if (error.status !== 404) {
+        if (
+          typeof error !== 'object' ||
+          error === null ||
+          !('status' in error) ||
+          (error as any).status !== 404
+        ) {
           throw error;
         }
       }

@@ -232,7 +232,7 @@ export const ChatImpl = memo(
     };
 
     const handleError = useCallback(
-      (error: any, context: 'chat' | 'template' | 'llmcall' = 'chat') => {
+      (error: unknown, context: 'chat' | 'template' | 'llmcall' = 'chat'): void => {
         logger.error(`${context} request failed`, error);
 
         stop();
@@ -247,7 +247,7 @@ export const ChatImpl = memo(
           retryDelay: 0,
         };
 
-        if (error.message) {
+        if (error instanceof Error) {
           try {
             const parsed = JSON.parse(error.message);
 

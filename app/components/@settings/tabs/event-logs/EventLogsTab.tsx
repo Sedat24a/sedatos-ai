@@ -106,32 +106,9 @@ const LogEntryItem = ({ log, isExpanded: forceExpanded, use24Hour, showTimestamp
           color: 'text-red-500 dark:text-red-400',
           bg: 'hover:bg-red-500/10 dark:hover:bg-red-500/20',
           badge: 'text-red-500 bg-red-50 dark:bg-red-500/10',
-        };
-      case 'warning':
-        return {
-          icon: 'i-ph:warning',
-          color: 'text-yellow-500 dark:text-yellow-400',
-          bg: 'hover:bg-yellow-500/10 dark:hover:bg-yellow-500/20',
-          badge: 'text-yellow-500 bg-yellow-50 dark:bg-yellow-500/10',
-        };
-      case 'debug':
-        return {
-          icon: 'i-ph:bug',
-          color: 'text-gray-500 dark:text-gray-400',
-          bg: 'hover:bg-gray-500/10 dark:hover:bg-gray-500/20',
-          badge: 'text-gray-500 bg-gray-50 dark:bg-gray-500/10',
-        };
-      default:
-        return {
-          icon: 'i-ph:info',
-          color: 'text-blue-500 dark:text-blue-400',
-          bg: 'hover:bg-blue-500/10 dark:hover:bg-blue-500/20',
-          badge: 'text-blue-500 bg-blue-50 dark:bg-blue-500/10',
-        };
-    }
   }, [log.level, log.category]);
 
-  const renderDetails = (details: any) => {
+  const renderDetails = (details: { model: string; totalTokens: number; duration: number; prompt?: string; response?: string; }): JSX.Element => {
     if (log.category === 'provider') {
       return (
         <div className="flex flex-col gap-2">

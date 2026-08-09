@@ -32,7 +32,7 @@ interface AssistantMessageProps {
   parts:
     | (TextUIPart | ReasoningUIPart | ToolInvocationUIPart | SourceUIPart | FileUIPart | StepStartUIPart)[]
     | undefined;
-  addToolResult: ({ toolCallId, result }: { toolCallId: string; result: any }) => void;
+  addToolResult: ({ toolCallId, result }: { toolCallId: string; result: unknown }) => void;
 }
 
 function openArtifactInWorkbench(filePath: string) {
@@ -74,30 +74,33 @@ export const AssistantMessage = memo(
     parts,
     addToolResult,
   }: AssistantMessageProps) => {
+    type AnnotationItem = { type: string; value?: unknown; summary?: unknown; files?: string[]; [key: string]: unknown };
     const filteredAnnotations = (annotations?.filter(
-      (annotation: JSONValue) =>
-        annotation && typeof annotation === 'object' && Object.keys(annotation).includes('type'),
-    ) || []) as { type: string; value: any } & { [key: string]: any }[];
+      (annotation): annotation is Record<string, unknown> =>
+        annotation !== null && typeof annotation === 'object' && 'type' in annotation,
+    ) ?? []) as AnnotationItem[];
 
     let chatSummary: string | undefined = undefined;
 
     if (filteredAnnotations.find((annotation) => annotation.type === 'chatSummary')) {
-      chatSummary = filteredAnnotations.find((annotation) => annotation.type === 'chatSummary')?.summary;
+      chatSummary = filteredAnnotations.find((annotation) => annotation.type === 'chatSummary')?.summary as string;
     }
 
     let codeContext: string[] | undefined = undefined;
 
     if (filteredAnnotations.find((annotation) => annotation.type === 'codeContext')) {
-      codeContext = filteredAnnotations.find((annotation) => annotation.type === 'codeContext')?.files;
+      codeContext = filteredAnnotations.find((annotation) => annotation.type === 'codeContext')?.files as string[];
     }
 
-    const usage: {
-      completionTokens: number;
-      promptTokens: number;
-      totalTokens: number;
-    } = filteredAnnotations.find((annotation) => annotation.type === 'usage')?.value;
+    const usageAnnotation = filteredAnnotations.find((annotation) => annotation.type === 'usage');
+    const usage =
+      usageAnnotation && typeof usageAnnotation.value === 'object' && usageAnnotation.value !== null
+        ? (usageAnnotation.value as { completionTokens: number; promptTokens: number; totalTokens: number })
+        : { completionTokens: 0, promptTokens: 0, totalTokens: 0 };
 
-    const toolInvocations = parts?.filter((part) => part.type === 'tool-invocation');
+    const toolInvocations = parts?.filter(
+      (part): part is { type: string; [key: string]: unknown } => part.type === 'tool-invocation',
+    );
     const toolCallAnnotations = filteredAnnotations.filter(
       (annotation) => annotation.type === 'toolCall',
     ) as ToolCallAnnotation[];

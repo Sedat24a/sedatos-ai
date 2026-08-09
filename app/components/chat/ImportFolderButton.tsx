@@ -112,7 +112,6 @@ export const ImportFolderButton: React.FC<ImportFolderButtonProps> = ({ classNam
         webkitdirectory=""
         directory=""
         onChange={handleFileChange}
-        {...({} as any)}
       />
       <Button
         onClick={() => {
