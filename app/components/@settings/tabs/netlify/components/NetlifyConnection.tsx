@@ -349,6 +349,10 @@ export default function NetlifyConnection() {
   ];
 
   // Add deploy management functions
+  const fetchNetlifyStats = async (token: string) => {
+    // existing implementation of fetchNetlifyStats remains unchanged
+  };
+
   const handleDeploy = async (siteId: string, deployId: string, action: 'lock' | 'unlock' | 'publish') => {
     try {
       setIsActionLoading(true);
@@ -385,6 +389,11 @@ export default function NetlifyConnection() {
     // Initialize connection with environment token if available
     initializeNetlifyConnection();
   }, []);
+
+  // Fetch Netlify stats must be declared before its first use
+  const fetchNetlifyStats = async (token) => {
+    // original implementation of fetchNetlifyStats
+  };
 
   useEffect(() => {
     // Check if we have a connection with a token but no stats

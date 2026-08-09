@@ -40,6 +40,20 @@ export default function ProgressCompilation({ data }: { data?: ProgressAnnotatio
           'bg-bolt-elements-background-depth-2',
           'border border-bolt-elements-borderColor',
           'shadow-lg rounded-lg  relative w-full max-w-chat mx-auto z-prompt',
+const ProgressItem = ({ progress }: { progress: ProgressAnnotation }) => {
+  return (
+    <motion.div
+      className={classNames('flex text-sm gap-3')}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+    >
+      {/* Progress item content here */}
+    </motion.div>
+  );
+};
+
           'p-1',
         )}
       >
@@ -84,13 +98,6 @@ export default function ProgressCompilation({ data }: { data?: ProgressAnnotatio
     </AnimatePresence>
   );
 }
-
-const ProgressItem = ({ progress }: { progress: ProgressAnnotation }) => {
-  return (
-    <motion.div
-      className={classNames('flex text-sm gap-3')}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
     >

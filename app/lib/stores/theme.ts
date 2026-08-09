@@ -1,11 +1,11 @@
 import { atom } from 'nanostores';
 import { logStore } from './logs';
 
-export type Theme = 'dark' | 'light';
-
-export const kTheme = 'bolt_theme';
+export const themeStore = atom('light');
 
 export function themeIsDark() {
+  return themeStore.get() === 'dark';
+}
   return themeStore.get() === 'dark';
 }
 

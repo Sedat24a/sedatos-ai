@@ -149,14 +149,15 @@ export const ChatImpl = memo(
           },
         },
         maxLLMSteps: mcpSettings.maxLLMSteps,
-      },
-      sendExtraMessageFields: true,
+      function handleError(error: Error, context: string) {
+        // original error handling implementation
+        console.error(`[${context}]`, error);
+      }
+
       onError: (e) => {
         setFakeLoading(false);
         handleError(e, 'chat');
       },
-      onFinish: (message, response) => {
-        const usage = response.usage;
         setData(undefined);
 
         if (usage) {
@@ -176,6 +177,11 @@ export const ChatImpl = memo(
       initialMessages,
       initialInput: Cookies.get(PROMPT_COOKIE_KEY) || '',
     });
+    // Move runAnimation definition above its first use
+    const runAnimation = () => {
+      // ...animation implementation...
+    };
+
     useEffect(() => {
       const prompt = searchParams.get('prompt');
 

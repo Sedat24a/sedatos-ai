@@ -290,7 +290,7 @@ export class StreamingMessageParser {
                 ...currentArtifact,
               });
 
-              const artifactFactory = this._options.artifactElement ?? createArtifactElement;
+              const artifactFactory = this._options.artifactElement ?? this.createArtifactElement;
 
               output += artifactFactory({ messageId, artifactId });
 

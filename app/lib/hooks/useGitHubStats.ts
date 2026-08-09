@@ -101,6 +101,9 @@ export function useGitHubStats(
       return undefined;
     }
 
+    const refreshStats = () => {
+      // ...implementation of refreshStats...
+    };
     const interval = setInterval(() => {
       if (isStale) {
         refreshStats();

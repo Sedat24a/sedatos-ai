@@ -168,6 +168,15 @@ export const Preview = memo(({ setSelectedElement }: PreviewProps) => {
     };
   };
 
+  const GripIcon = () => (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="2.5" cy="2.5" r="1.5" fill="currentColor" />
+      <circle cx="7.5" cy="2.5" r="1.5" fill="currentColor" />
+      <circle cx="2.5" cy="7.5" r="1.5" fill="currentColor" />
+      <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" />
+    </svg>
+  );
+
   const ResizeHandle = ({ side }: { side: ResizeSide }) => {
     if (!side) {
       return null;
@@ -387,57 +396,58 @@ export const Preview = memo(({ setSelectedElement }: PreviewProps) => {
         let width = size.width;
         let height = size.height;
 
-        if (isLandscape && (size.frameType === 'mobile' || size.frameType === 'tablet')) {
-          // Swap width and height for landscape mode
-          width = size.height;
-          height = size.width;
-        }
+                if (isLandscape && (size.frameType === 'mobile' || size.frameType === 'tablet')) {
+                  // Swap width and height for landscape mode
+                  width = size.height;
+                  height = size.width;
+                }
 
-        // Create a window with device frame if enabled
-        if (showDeviceFrame && size.hasFrame) {
-          // Calculate frame dimensions
-          const frameWidth = size.frameType === 'mobile' ? (isLandscape ? 120 : 40) : 60; // Width padding on each side
-          const frameHeight = size.frameType === 'mobile' ? (isLandscape ? 80 : 80) : isLandscape ? 60 : 100; // Height padding on top and bottom
+                // Create a window with device frame if enabled
+                if (showDeviceFrame && size.hasFrame) {
+                  // Calculate frame dimensions
+                  const frameWidth = size.frameType === 'mobile' ? (isLandscape ? 120 : 40) : 60; // Width padding on each side
+                  const frameHeight = size.frameType === 'mobile' ? (isLandscape ? 80 : 80) : isLandscape ? 60 : 100; // Height padding on top and bottom
 
-          // Create a window with the correct dimensions first
-          const newWindow = window.open(
-            '',
-            '_blank',
-            `width=${width + frameWidth},height=${height + frameHeight + 40},menubar=no,toolbar=no,location=no,status=no`,
-          );
+                  // Create a window with the correct dimensions first
+                  const newWindow = window.open(
+                    '',
+                    '_blank',
+                    `width=${width + frameWidth},height=${height + frameHeight + 40},menubar=no,toolbar=no,location=no,status=no`,
+                  );
 
-          if (!newWindow) {
-            console.error('Failed to open new window');
-            return;
-          }
+                  if (!newWindow) {
+                    console.error('Failed to open new window');
+                    return;
+                  }
 
-          // Create the HTML content for the frame
-          const frameColor = getFrameColor();
-          const frameRadius = size.frameType === 'mobile' ? '36px' : '20px';
-          const framePadding =
-            size.frameType === 'mobile'
-              ? isLandscape
-                ? '40px 60px'
-                : '40px 20px'
-              : isLandscape
-                ? '30px 50px'
-                : '50px 30px';
+                  // Create the HTML content for the frame
+                  const frameColor = getFrameColor();
+                  const frameRadius = size.frameType === 'mobile' ? '36px' : '20px';
+                  const framePadding =
+                    size.frameType === 'mobile'
+                      ? isLandscape
+                        ? '40px 60px'
+                        : '40px 20px'
+                      : isLandscape
+                        ? '30px 50px'
+                        : '50px 30px';
 
-          // Position notch and home button based on orientation
-          const notchTop = isLandscape ? '50%' : '20px';
-          const notchLeft = isLandscape ? '30px' : '50%';
-          const notchTransform = isLandscape ? 'translateY(-50%)' : 'translateX(-50%)';
-          const notchWidth = isLandscape ? '8px' : size.frameType === 'mobile' ? '60px' : '80px';
-          const notchHeight = isLandscape ? (size.frameType === 'mobile' ? '60px' : '80px') : '8px';
+                  // Position notch and home button based on orientation
+                  const notchTop = isLandscape ? '50%' : '20px';
+                  const notchLeft = isLandscape ? '30px' : '50%';
+                  const notchTransform = isLandscape ? 'translateY(-50%)' : 'translateX(-50%)';
+                  const notchWidth = isLandscape ? '8px' : size.frameType === 'mobile' ? '60px' : '80px';
+                  const notchHeight = isLandscape ? (size.frameType === 'mobile' ? '60px' : '80px') : '8px';
 
-          const homeBottom = isLandscape ? '50%' : '15px';
-          const homeRight = isLandscape ? '30px' : '50%';
-          const homeTransform = isLandscape ? 'translateY(50%)' : 'translateX(50%)';
-          const homeWidth = isLandscape ? '4px' : '40px';
-          const homeHeight = isLandscape ? '40px' : '4px';
+                  const homeBottom = isLandscape ? '50%' : '15px';
+                  const homeRight = isLandscape ? '30px' : '50%';
+                  const homeTransform = isLandscape ? 'translateY(50%)' : 'translateX(50%)';
+                  const homeWidth = isLandscape ? '4px' : '40px';
+                  const homeHeight = isLandscape ? '40px' : '4px';
 
-          // Create HTML content for the wrapper page
-          const htmlContent = `
+                  // Create HTML content for the wrapper page
+                  const htmlContent = `
+        `        }
             <!DOCTYPE html>
             <html>
             <head>

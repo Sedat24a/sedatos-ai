@@ -129,61 +129,6 @@ export const ToolInvocations = memo(({ toolInvocations, toolCallAnnotations, add
               initial={{ width: 0 }}
               animate={{ width: 'auto' }}
               exit={{ width: 0 }}
-              transition={{ duration: 0.15, ease: cubicEasingFn }}
-              className="bg-bolt-elements-artifacts-background hover:bg-bolt-elements-artifacts-backgroundHover"
-              onClick={toggleDetails}
-            >
-              <div className="p-2">
-                <div
-                  className={`${showDetails ? 'i-ph:caret-up-bold' : 'i-ph:caret-down-bold'} text-xl text-bolt-elements-textSecondary hover:text-bolt-elements-textPrimary transition-colors`}
-                ></div>
-              </div>
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
-      <AnimatePresence>
-        {hasToolCalls && (
-          <motion.div
-            className="details"
-            initial={{ height: 0 }}
-            animate={{ height: 'auto' }}
-            exit={{ height: '0px' }}
-            transition={{ duration: 0.15 }}
-          >
-            <div className="bg-bolt-elements-artifacts-borderColor h-[1px]" />
-
-            <div className="px-3 py-3 text-left bg-bolt-elements-background-depth-2">
-              <ToolCallsList
-                toolInvocations={toolCalls}
-                toolCallAnnotations={toolCallAnnotations}
-                addToolResult={addToolResult}
-                theme={theme}
-              />
-            </div>
-          </motion.div>
-        )}
-
-        {hasToolResults && showDetails && (
-          <motion.div
-            className="details"
-            initial={{ height: 0 }}
-            animate={{ height: 'auto' }}
-            exit={{ height: '0px' }}
-            transition={{ duration: 0.15 }}
-          >
-            <div className="bg-bolt-elements-artifacts-borderColor h-[1px]" />
-
-            <div className="p-5 text-left bg-bolt-elements-actions-background">
-              <ToolResultsList toolInvocations={toolResults} toolCallAnnotations={toolCallAnnotations} theme={theme} />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-});
-
 const toolVariants = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0 },

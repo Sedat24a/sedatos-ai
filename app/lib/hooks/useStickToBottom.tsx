@@ -150,6 +150,8 @@ export const useStickToBottom = (options: StickToBottomOptions = {}) => {
   const optionsRef = useRef<StickToBottomOptions>(null!);
   optionsRef.current = options;
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   const isSelecting = useCallback(() => {
     if (!mouseDown) {
       return false;
@@ -191,13 +193,15 @@ export const useStickToBottom = (options: StickToBottomOptions = {}) => {
       velocity: 0,
       listeners: new Set(),
 
+      const scrollRef = useRef<HTMLDivElement>(null);
+
       get scrollTop() {
         return scrollRef.current?.scrollTop ?? 0;
       },
       set scrollTop(scrollTop: number) {
-        if (scrollRef.current) {
-          scrollRef.current.scrollTop = scrollTop;
-          state.ignoreScrollToTop = scrollRef.current.scrollTop;
+        if (this.scrollRef.current) {
+          this.scrollRef.current.scrollTop = scrollTop;
+          this.state.ignoreScrollToTop = this.scrollRef.current.scrollTop;
         }
       },
 
@@ -208,6 +212,9 @@ export const useStickToBottom = (options: StickToBottomOptions = {}) => {
 
         return scrollRef.current.scrollHeight - 1 - scrollRef.current.clientHeight;
       },
+      scrollRef = useRef<HTMLDivElement | null>(null);
+      contentRef = useRef<HTMLDivElement | null>(null);
+
       get calculatedTargetScrollTop() {
         if (!scrollRef.current || !contentRef.current) {
           return 0;
@@ -354,7 +361,6 @@ export const useStickToBottom = (options: StickToBottomOptions = {}) => {
               state.velocity = 0;
             }
           });
-
           return isAtBottom;
         });
       };
@@ -377,6 +383,7 @@ export const useStickToBottom = (options: StickToBottomOptions = {}) => {
     setIsAtBottom(false);
   }, [setEscapedFromLock, setIsAtBottom]);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
   const handleScroll = useCallback(
     ({ target }: Event) => {
       if (target !== scrollRef.current) {
@@ -448,6 +455,7 @@ export const useStickToBottom = (options: StickToBottomOptions = {}) => {
   );
 
   const handleWheel = useCallback(
+    const scrollRef = useRef<HTMLDivElement>(null);
     ({ target, deltaY }: WheelEvent) => {
       let element = target as HTMLElement;
 

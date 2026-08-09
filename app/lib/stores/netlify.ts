@@ -22,6 +22,10 @@ export const isConnecting = atom<boolean>(false);
 export const isFetchingStats = atom<boolean>(false);
 
 // Function to initialize Netlify connection with environment token
+export function updateNetlifyConnection(connectionData: Partial<NetlifyConnection>) {
+  netlifyConnection.set(connectionData as NetlifyConnection);
+}
+
 export async function initializeNetlifyConnection() {
   const currentState = netlifyConnection.get();
 

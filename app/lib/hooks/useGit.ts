@@ -1,4 +1,5 @@
 import type { WebContainer } from '@webcontainer/api';
+import pathUtils from 'path';
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { webcontainer as webcontainerPromise } from '~/lib/webcontainer';
 import git, { type GitAuth, type PromiseFsClient } from 'isomorphic-git';
@@ -198,6 +199,8 @@ const getFs = (
         throw error;
       }
     },
+    const pathUtils = require('path');
+
     writeFile: async (path: string, data: any, options: any = {}) => {
       const relativePath = pathUtils.relative(webcontainer.workdir, path);
 
@@ -266,6 +269,7 @@ const getFs = (
         throw error;
       }
     },
+    const pathUtils = webcontainer.path;
     unlink: async (path: string) => {
       const relativePath = pathUtils.relative(webcontainer.workdir, path);
 
@@ -275,7 +279,6 @@ const getFs = (
         throw error;
       }
     },
-    stat: async (path: string) => {
       try {
         const relativePath = pathUtils.relative(webcontainer.workdir, path);
         const dirPath = pathUtils.dirname(relativePath);
