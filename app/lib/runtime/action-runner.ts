@@ -176,10 +176,17 @@ export class ActionRunner {
             // Return early without re-throwing
             return;
           }
+
           break;
         }
         case 'build': {
           const buildOutput = await this.#runBuildAction(action);
+          break;
+        }
+        default:
+            // Optional: Add code for default behavior here
+            break;
+      }
 
           // Store build output for deployment
           this.buildOutput = buildOutput;

@@ -215,6 +215,9 @@ export const ControlPanel = ({ open, onClose }: ControlPanelProps) => {
       case 'netlify':
         acknowledgeIssue();
         break;
+      default:
+        // Optional: Add code for default behavior here
+        break;
     }
 
     // Clear loading state after a delay

@@ -387,6 +387,9 @@ export function EventLogsTab() {
       case 'autoExpand':
         setAutoExpand(value);
         break;
+      default:
+        // Optional: Add code for default behavior here
+        break;
     }
   }, []);
 

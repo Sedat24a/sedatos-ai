@@ -725,6 +725,10 @@ export class FilesStore {
 
           let content = '';
 
+          default:
+              // Optional: Add code for default behavior here
+              break;
+
           /**
            * @note This check is purely for the editor. The way we detect this is not
            * bullet-proof and it's a best guess so there might be false-positives.

@@ -340,6 +340,9 @@ export const ModelSelector = ({
         }
 
         break;
+      default:
+        // Optional: Add code for default behavior here
+        break;
     }
   };
 
@@ -374,6 +377,14 @@ export const ModelSelector = ({
           }
 
           setIsProviderDropdownOpen(false);
+        }
+
+        break;
+      default:
+        // Optional: Add code for default behavior here
+        break;
+    }
+  };
           setProviderSearchQuery('');
           setDebouncedProviderSearchQuery('');
         }
