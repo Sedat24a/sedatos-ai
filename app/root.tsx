@@ -97,6 +97,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             case 'error': {
               return <div className="i-ph:warning-circle-bold text-bolt-elements-icon-error text-2xl" />;
             }
+            default:
+              // Optional: Add code for default behavior here
+              break;
           }
 
           return undefined;
