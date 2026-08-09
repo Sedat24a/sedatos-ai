@@ -30,7 +30,7 @@ interface EditorPanelProps {
   files?: FileMap;
   unsavedFiles?: Set<string>;
   editorDocument?: EditorDocument;
-  selectedFile?: string | undefined;
+  selectedFile?: string;
   isStreaming?: boolean;
   fileHistory?: Record<string, FileHistory>;
   onEditorChange?: OnEditorChange;
