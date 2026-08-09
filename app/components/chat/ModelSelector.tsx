@@ -19,11 +19,12 @@ const levenshteinDistance = (str1: string, str2: string): number => {
 
   for (let i = 1; i <= str2.length; i++) {
     for (let j = 1; j <= str1.length; j++) {
-      if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
-        matrix[i][j] = matrix[i - 1][j - 1];
-      } else {
-        matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
-      }
+      const cost = str2.charAt(i - 1) === str1.charAt(j - 1) ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j - 1] + cost,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j] + 1
+      );
     }
   }
 
@@ -69,12 +70,15 @@ const highlightText = (text: string, query: string): string => {
 };
 
 const formatContextSize = (tokens: number): string => {
-  if (tokens >= 1000000) {
-    return `${(tokens / 1000000).toFixed(1)}M`;
-  }
+  const formatMapping: { [suffix: string]: { threshold: number; decimalPlaces: number } } = {
+    M: { threshold: 1000000, decimalPlaces: 1 },
+    K: { threshold: 1000, decimalPlaces: 0 },
+  };
 
-  if (tokens >= 1000) {
-    return `${(tokens / 1000).toFixed(0)}K`;
+  for (const [suffix, { threshold, decimalPlaces }] of Object.entries(formatMapping)) {
+    if (tokens >= threshold) {
+      return `${(tokens / threshold).toFixed(decimalPlaces)}${suffix}`;
+    }
   }
 
   return tokens.toString();
@@ -92,19 +96,18 @@ interface ModelSelectorProps {
 }
 
 // Helper function to determine if a model is likely free
-const isModelLikelyFree = (model: ModelInfo, providerName?: string): boolean => {
-  // OpenRouter models with zero pricing in the label
-  if (providerName === 'OpenRouter' && model.label.includes('in:$0.00') && model.label.includes('out:$0.00')) {
-    return true;
-  }
+const freePredicates: ((model: ModelInfo, providerName?: string) => boolean)[] = [
+  (model, providerName) =>
+    providerName === 'OpenRouter' &&
+    model.label.includes('in:$0.00') &&
+    model.label.includes('out:$0.00'),
+  (model) =>
+    model.name.toLowerCase().includes('free') ||
+    model.label.toLowerCase().includes('free'),
+];
 
-  // Models with "free" in the name or label
-  if (model.name.toLowerCase().includes('free') || model.label.toLowerCase().includes('free')) {
-    return true;
-  }
-
-  return false;
-};
+const isModelLikelyFree = (model: ModelInfo, providerName?: string): boolean =>
+  freePredicates.some((predicate) => predicate(model, providerName));
 
 export const ModelSelector = ({
   model,
@@ -300,16 +303,16 @@ export const ModelSelector = ({
       return;
     }
 
-    switch (e.key) {
-      case 'ArrowDown':
+    const handlers: Record<string, (e: KeyboardEvent<HTMLDivElement>) => void> = {
+      ArrowDown: (e) => {
         e.preventDefault();
         setFocusedModelIndex((prev) => (prev + 1 >= filteredModels.length ? 0 : prev + 1));
-        break;
-      case 'ArrowUp':
+      },
+      ArrowUp: (e) => {
         e.preventDefault();
         setFocusedModelIndex((prev) => (prev - 1 < 0 ? filteredModels.length - 1 : prev - 1));
-        break;
-      case 'Enter':
+      },
+      Enter: (e) => {
         e.preventDefault();
 
         if (focusedModelIndex >= 0 && focusedModelIndex < filteredModels.length) {
@@ -319,27 +322,29 @@ export const ModelSelector = ({
           setModelSearchQuery('');
           setDebouncedModelSearchQuery('');
         }
-
-        break;
-      case 'Escape':
+      },
+      Escape: (e) => {
         e.preventDefault();
         setIsModelDropdownOpen(false);
         setModelSearchQuery('');
         setDebouncedModelSearchQuery('');
-        break;
-      case 'Tab':
+      },
+      Tab: (e) => {
         if (!e.shiftKey && focusedModelIndex === filteredModels.length - 1) {
           setIsModelDropdownOpen(false);
         }
-
-        break;
-      case 'k':
+      },
+      k: (e) => {
         if (e.ctrlKey || e.metaKey) {
           e.preventDefault();
           clearModelSearch();
         }
+      },
+    };
 
-        break;
+    const handler = handlers[e.key];
+    if (handler) {
+      handler(e);
     }
   };
 
@@ -348,16 +353,16 @@ export const ModelSelector = ({
       return;
     }
 
-    switch (e.key) {
-      case 'ArrowDown':
+    const handlers: Record<string, (e: KeyboardEvent<HTMLDivElement>) => void> = {
+      ArrowDown: (e) => {
         e.preventDefault();
         setFocusedProviderIndex((prev) => (prev + 1 >= filteredProviders.length ? 0 : prev + 1));
-        break;
-      case 'ArrowUp':
+      },
+      ArrowUp: (e) => {
         e.preventDefault();
         setFocusedProviderIndex((prev) => (prev - 1 < 0 ? filteredProviders.length - 1 : prev - 1));
-        break;
-      case 'Enter':
+      },
+      Enter: (e) => {
         e.preventDefault();
 
         if (focusedProviderIndex >= 0 && focusedProviderIndex < filteredProviders.length) {
@@ -369,6 +374,38 @@ export const ModelSelector = ({
             const firstModel = modelList.find((m) => m.provider === selectedProvider.name);
 
             if (firstModel && setModel) {
+              setModel(firstModel.name);
+              setIsModelDropdownOpen(false);
+              setModelSearchQuery('');
+              setDebouncedModelSearchQuery('');
+            }
+          }
+        }
+      },
+      Escape: (e) => {
+        e.preventDefault();
+        setIsProviderDropdownOpen(false);
+        setProviderSearchQuery('');
+        setDebouncedProviderSearchQuery('');
+      },
+      Tab: (e) => {
+        if (!e.shiftKey && focusedProviderIndex === filteredProviders.length - 1) {
+          setIsProviderDropdownOpen(false);
+        }
+      },
+      k: (e) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          clearProviderSearch();
+        }
+      },
+    };
+
+    const handler = handlers[e.key];
+    if (handler) {
+      handler(e);
+    }
+  };
               setModel(firstModel.name);
             }
           }
@@ -778,16 +815,38 @@ export const ModelSelector = ({
                     {debouncedModelSearchQuery
                       ? `No models match "${debouncedModelSearchQuery}"${showFreeModelsOnly ? ' (free only)' : ''}`
                       : showFreeModelsOnly
-                        ? 'No free models available'
+                        ? {
+                            free: 'No free models available',
+                            local: `No models found — is ${provider.name} running?`,
+                            default: 'No models available',
+                          }[
+                            showFreeModelsOnly
+                              ? 'free'
+                              : provider?.name && LOCAL_PROVIDERS.includes(provider.name)
+                                ? 'local'
+                                : 'default'
+                          ]
                         : provider?.name && LOCAL_PROVIDERS.includes(provider.name)
-                          ? `No models found — is ${provider.name} running?`
+                          ? {
+                              free: 'No free models available',
+                              local: `No models found — is ${provider.name} running?`,
+                              default: 'No models available',
+                            }[
+                              showFreeModelsOnly
+                                ? 'free'
+                                : provider?.name && LOCAL_PROVIDERS.includes(provider.name)
+                                  ? 'local'
+                                  : 'default'
+                            ]
                           : 'No models available'}
                   </div>
                   {!debouncedModelSearchQuery && provider?.name && LOCAL_PROVIDERS.includes(provider.name) && (
                     <div className="text-xs text-bolt-elements-textTertiary mt-1">
                       Make sure {provider.name} is running and has at least one model loaded.
-                      {provider.name === 'Ollama' && ' Try: ollama pull llama3.2'}
-                      {provider.name === 'LMStudio' && ' Load a model in LM Studio first.'}
+                      {{
+                          Ollama: ' Try: ollama pull llama3.2',
+                          LMStudio: ' Load a model in LM Studio first.',
+                       }[provider.name] || ''}
                     </div>
                   )}
                   {debouncedModelSearchQuery && (

@@ -69,49 +69,43 @@ export const ControlPanel = ({ open, onClose }: ControlPanelProps) => {
     if (!tabConfiguration?.userTabs || !Array.isArray(tabConfiguration.userTabs)) {
       console.warn('Invalid tab configuration, resetting to defaults');
       resetTabConfiguration();
-
-      return [];
     }
+    return DEFAULT_TAB_CONFIG.filter(tab => tabConfiguration?.userTabs?.includes(tab.id));
+  }, [tabConfiguration]);
 
-    const notificationsDisabled = profile?.preferences?.notifications === false;
-
-    // Optimize user mode tab filtering
-    return tabConfiguration.userTabs
-      .filter((tab) => {
-        if (!tab?.id) {
-          return false;
-        }
-
-        if (tab.id === 'notifications' && notificationsDisabled) {
-          return false;
-        }
-
-        return tab.visible && tab.window === 'user';
-      })
-      .sort((a, b) => a.order - b.order);
-  }, [tabConfiguration, profile?.preferences?.notifications, baseTabConfig]);
-
-  // Reset to default view when modal opens/closes
-  useEffect(() => {
-    if (!open) {
-      // Reset when closing
-      setActiveTab(null);
-      setLoadingTab(null);
-      setShowTabManagement(false);
-    } else {
-      // When opening, set to null to show the main view
-      setActiveTab(null);
-    }
-  }, [open]);
-
-  // Handle closing
-  const handleClose = () => {
-    setActiveTab(null);
-    setLoadingTab(null);
-    setShowTabManagement(false);
-    onClose();
+  // Map of tab IDs to their corresponding components
+  const TAB_COMPONENT_MAP: Record<TabType, React.ComponentType<any>> = {
+    'data': DataTab,
+    'event-logs': EventLogsTab,
+    'github': GitHubTab,
+    'gitlab': GitLabTab,
+    'supabase': SupabaseTab,
+    'vercel': VercelTab,
+    'netlify': NetlifyTab,
+    'cloud-providers': CloudProvidersTab,
+    'local-providers': LocalProvidersTab,
+    'mcp': McpTab,
   };
 
+  // Render the active tab using direct lookup
+  const renderActiveTab = () => {
+    if (!activeTab) return null;
+    const Component = TAB_COMPONENT_MAP[activeTab];
+    return Component ? (
+      <Component
+        loading={loadingTab === activeTab}
+        onLoad={() => setLoadingTab(null)}
+      />
+    ) : null;
+  };
+
+  return (
+    <Dialog open={open} onClose={onClose}>
+      {/* ... other panel markup ... */}
+      {renderActiveTab()}
+    </Dialog>
+  );
+};
   // Handlers
   const handleBack = () => {
     if (showTabManagement) {
@@ -122,77 +116,74 @@ export const ControlPanel = ({ open, onClose }: ControlPanelProps) => {
   };
 
   const getTabComponent = (tabId: TabType) => {
-    switch (tabId) {
-      case 'profile':
-        return <ProfileTab />;
-      case 'settings':
-        return <SettingsTab />;
-      case 'notifications':
-        return <NotificationsTab />;
-      case 'features':
-        return <FeaturesTab />;
-      case 'data':
-        return <DataTab />;
-      case 'cloud-providers':
-        return <CloudProvidersTab />;
-      case 'local-providers':
-        return <LocalProvidersTab />;
-      case 'github':
-        return <GitHubTab />;
-      case 'gitlab':
-        return <GitLabTab />;
-      case 'supabase':
-        return <SupabaseTab />;
-      case 'vercel':
-        return <VercelTab />;
-      case 'netlify':
-        return <NetlifyTab />;
-      case 'event-logs':
-        return <EventLogsTab />;
-      case 'mcp':
-        return <McpTab />;
-
-      default:
-        return null;
-    }
+    const map: Record<TabType, JSX.Element> = {
+      profile: <ProfileTab />,
+      settings: <SettingsTab />,
+      notifications: <NotificationsTab />,
+      features: <FeaturesTab />,
+      data: <DataTab />,
+      'cloud-providers': <CloudProvidersTab />,
+      'local-providers': <LocalProvidersTab />,
+      github: <GitHubTab />,
+      gitlab: <GitLabTab />,
+      supabase: <SupabaseTab />,
+      vercel: <VercelTab />,
+      netlify: <NetlifyTab />,
+      'event-logs': <EventLogsTab />,
+      mcp: <McpTab />,
+    };
+    return map[tabId] || null;
   };
 
   const getTabUpdateStatus = (tabId: TabType): boolean => {
-    switch (tabId) {
-      case 'features':
-        return hasNewFeatures;
-      case 'notifications':
-        return hasUnreadNotifications;
-      case 'github':
-      case 'gitlab':
-      case 'supabase':
-      case 'vercel':
-      case 'netlify':
-        return hasConnectionIssues;
-      default:
-        return false;
-    }
+    const map: Record<TabType, boolean> = {
+      features: hasNewFeatures,
+      notifications: hasUnreadNotifications,
+      github: hasConnectionIssues,
+      gitlab: hasConnectionIssues,
+      supabase: hasConnectionIssues,
+      vercel: hasConnectionIssues,
+      netlify: hasConnectionIssues,
+      profile: false,
+      settings: false,
+      data: false,
+      'cloud-providers': false,
+      'local-providers': false,
+      'event-logs': false,
+      mcp: false,
+    };
+    return map[tabId] || false;
   };
 
   const getStatusMessage = (tabId: TabType): string => {
-    switch (tabId) {
-      case 'features':
-        return `${unviewedFeatures.length} new feature${unviewedFeatures.length === 1 ? '' : 's'} to explore`;
-      case 'notifications':
-        return `${unreadNotifications.length} unread notification${unreadNotifications.length === 1 ? '' : 's'}`;
-      case 'github':
-      case 'gitlab':
-      case 'supabase':
-      case 'vercel':
-      case 'netlify':
-        return currentIssue === 'disconnected'
-          ? 'Connection lost'
-          : currentIssue === 'high-latency'
-            ? 'High latency detected'
-            : 'Connection issues detected';
-      default:
-        return '';
-    }
+    const connectionMessage =
+      currentIssue === 'disconnected'
+        ? 'Connection lost'
+        : currentIssue === 'high-latency'
+        ? 'High latency detected'
+        : 'Connection issues detected';
+
+    const map: Record<TabType, string> = {
+      features: `${unviewedFeatures.length} new feature${
+        unviewedFeatures.length === 1 ? '' : 's'
+      } to explore`,
+      notifications: `${unreadNotifications.length} unread notification${
+        unreadNotifications.length === 1 ? '' : 's'
+      }`,
+      github: connectionMessage,
+      gitlab: connectionMessage,
+      supabase: connectionMessage,
+      vercel: connectionMessage,
+      netlify: connectionMessage,
+      profile: '',
+      settings: '',
+      data: '',
+      'cloud-providers': '',
+      'local-providers': '',
+      'event-logs': '',
+      mcp: '',
+    };
+    return map[tabId] || '';
   };
 
   const handleTabClick = (tabId: TabType) => {
@@ -200,21 +191,18 @@ export const ControlPanel = ({ open, onClose }: ControlPanelProps) => {
     setActiveTab(tabId);
     setShowTabManagement(false);
 
-    // Acknowledge notifications based on tab
-    switch (tabId) {
-      case 'features':
-        acknowledgeAllFeatures();
-        break;
-      case 'notifications':
-        markAllAsRead();
-        break;
-      case 'github':
-      case 'gitlab':
-      case 'supabase':
-      case 'vercel':
-      case 'netlify':
-        acknowledgeIssue();
-        break;
+    const handlers: Partial<Record<TabType, () => void>> = {
+      features: acknowledgeAllFeatures,
+      notifications: markAllAsRead,
+      github: acknowledgeIssue,
+      gitlab: acknowledgeIssue,
+      supabase: acknowledgeIssue,
+      vercel: acknowledgeIssue,
+      netlify: acknowledgeIssue,
+    };
+    const handler = handlers[tabId];
+    if (handler) {
+      handler();
     }
 
     // Clear loading state after a delay

@@ -22,18 +22,19 @@ interface WebSearchResponse {
 }
 
 function formatSearchResult(data: WebSearchData): string {
-  const parts: string[] = [`[Web content from ${data.sourceUrl}]`];
-
-  if (data.title) {
-    parts.push(`Title: ${data.title}`);
-  }
-
-  if (data.description) {
-    parts.push(`Description: ${data.description}`);
-  }
-
-  parts.push('', data.content);
-
+  const base = `[Web content from ${data.sourceUrl}]`;
+  const fieldMap: Record<string, string | undefined> = {
+    Title: data.title,
+    Description: data.description,
+  };
+  const parts = [
+    base,
+    ...Object.entries(fieldMap)
+      .filter(([, value]) => value)
+      .map(([label, value]) => `${label}: ${value}`),
+    '',
+    data.content,
+  ];
   return parts.join('\n');
 }
 

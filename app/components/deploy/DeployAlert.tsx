@@ -14,6 +14,14 @@ export default function DeployChatAlert({ alert, clearAlert, postMessage }: Depl
   // Determine if we should show the deployment progress
   const showProgress = stage && (buildStatus || deployStatus);
 
+  const iconMap: Record<DeployAlert['type'], string> = {
+    success: '✅',
+    error: '❌',
+    warning: '⚠️',
+    info: 'ℹ️',
+  };
+  const icon = iconMap[type] || iconMap.info;
+
   return (
     <AnimatePresence>
       <motion.div
@@ -31,9 +39,9 @@ export default function DeployChatAlert({ alert, clearAlert, postMessage }: Depl
             animate={{ scale: 1 }}
             transition={{ delay: 0.2 }}
           >
-            <div
-              className={classNames(
-                'text-xl',
+            <div className="text-xl">
+              {icon}
+            </div>
                 type === 'success'
                   ? 'i-ph:check-circle-duotone text-bolt-elements-icon-success'
                   : type === 'error'

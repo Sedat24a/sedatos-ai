@@ -173,30 +173,46 @@ export const CodeMirrorEditor = memo(
         return;
       }
 
-      if (typeof doc.scroll?.line === 'number') {
-        const line = doc.scroll.line;
-        const column = doc.scroll.column ?? 0;
+      const scrollPredicates = {
+        line: () => typeof doc.scroll?.line === 'number',
+        coords: () => typeof doc.scroll?.top === 'number' || typeof doc.scroll?.left === 'number',
+      };
 
-        try {
-          // Check if the line number is valid for the current document
-          const totalLines = viewRef.current.state.doc.lines;
+      const scrollHandlers = {
+        line: () => {
+          const line = doc.scroll!.line as number;
+          const column = doc.scroll!.column ?? 0;
 
-          // Only proceed if the line number is within the document's range
-          if (line < totalLines) {
-            const linePos = viewRef.current.state.doc.line(line + 1).from + column;
-            viewRef.current.dispatch({
-              selection: { anchor: linePos },
-              scrollIntoView: true,
-            });
-            viewRef.current.focus();
-          } else {
-            logger.warn(`Invalid line number ${line + 1} in ${totalLines}-line document`);
+          try {
+            // Check if the line number is valid for the current document
+            const totalLines = viewRef.current.state.doc.lines;
+
+            // Only proceed if the line number is within the document's range
+            if (line < totalLines) {
+              const linePos = viewRef.current.state.doc.line(line + 1).from + column;
+              viewRef.current.dispatch({
+                selection: { anchor: linePos },
+                scrollIntoView: true,
+              });
+              viewRef.current.focus();
+            } else {
+              logger.warn(`Invalid line number ${line + 1} in ${totalLines}-line document`);
+            }
+          } catch (error) {
+            logger.error('Error scrolling to line:', error);
           }
-        } catch (error) {
-          logger.error('Error scrolling to line:', error);
-        }
-      } else if (typeof doc.scroll?.top === 'number' || typeof doc.scroll?.left === 'number') {
-        viewRef.current.scrollDOM.scrollTo(doc.scroll.left ?? 0, doc.scroll.top ?? 0);
+        },
+        coords: () => {
+          viewRef.current.scrollDOM.scrollTo(doc.scroll!.left ?? 0, doc.scroll!.top ?? 0);
+        },
+      };
+
+      const action = (Object.keys(scrollPredicates) as Array<keyof typeof scrollPredicates>).find(key =>
+        scrollPredicates[key]()
+      );
+
+      if (action) {
+        scrollHandlers[action]();
       }
     }, [doc?.scroll?.line, doc?.scroll?.column, doc?.scroll?.top, doc?.scroll?.left]);
 
@@ -256,26 +272,34 @@ export const CodeMirrorEditor = memo(
       const view = viewRef.current!;
       const theme = themeRef.current!;
 
-      if (!doc) {
-        const state = newEditorState('', theme, settings, onScrollRef, debounceScroll, onSaveRef, [
-          languageCompartment.of([]),
-          envMaskingCompartment.of([]),
-        ]);
+      const handlers: { [key: string]: () => void } = {
+        noDoc: () => {
+          const state = newEditorState('', theme, settings, onScrollRef, debounceScroll, onSaveRef, [
+            languageCompartment.of([]),
+            envMaskingCompartment.of([]),
+          ]);
+          view.setState(state);
+          setNoDocument(view);
+        },
+        binary: () => {},
+        emptyPath: () => {
+          logger.warn('File path should not be empty');
+        },
+        default: () => {
+          // Add logic for handling valid document here
+        },
+      };
 
-        view.setState(state);
+      const key = !doc
+        ? 'noDoc'
+        : doc.isBinary
+        ? 'binary'
+        : doc.filePath === ''
+        ? 'emptyPath'
+        : 'default';
 
-        setNoDocument(view);
-
-        return;
-      }
-
-      if (doc.isBinary) {
-        return;
-      }
-
-      if (doc.filePath === '') {
-        logger.warn('File path should not be empty');
-      }
+      handlers[key]();
+    }, [doc]);
 
       let state = editorStates.get(doc.filePath);
 
@@ -473,49 +497,49 @@ function setEditorDocument(
       const newLeft = doc.scroll?.left ?? 0;
       const newTop = doc.scroll?.top ?? 0;
 
-      if (typeof doc.scroll?.line === 'number') {
-        const line = doc.scroll.line;
-        const column = doc.scroll.column ?? 0;
-
-        try {
-          // Check if the line number is valid for the current document
-          const totalLines = view.state.doc.lines;
-
-          // Only proceed if the line number is within the document's range
-          if (line < totalLines) {
-            const linePos = view.state.doc.line(line + 1).from + column;
-            view.dispatch({
-              selection: { anchor: linePos },
-              scrollIntoView: true,
-            });
-            view.focus();
-          } else {
-            logger.warn(`Invalid line number ${line + 1} in ${totalLines}-line document`);
-          }
-        } catch (error) {
-          logger.error('Error scrolling to line:', error);
-        }
-
-        return;
-      }
-
-      const needsScrolling = currentLeft !== newLeft || currentTop !== newTop;
-
-      if (autoFocus && editable) {
-        if (needsScrolling) {
-          view.scrollDOM.addEventListener(
-            'scroll',
-            () => {
+      const scrollHandlers = {
+        line: () => {
+          const line = doc.scroll.line;
+          const column = doc.scroll.column ?? 0;
+          try {
+            const totalLines = view.state.doc.lines;
+            if (line < totalLines) {
+              const linePos = view.state.doc.line(line + 1).from + column;
+              view.dispatch({
+                selection: { anchor: linePos },
+                scrollIntoView: true,
+              });
               view.focus();
-            },
-            { once: true },
-          );
-        } else {
-          view.focus();
-        }
-      }
+            } else {
+              logger.warn(`Invalid line number ${line + 1} in ${totalLines}-line document`);
+            }
+          } catch (error) {
+            logger.error('Error scrolling to line:', error);
+          }
+        },
+        default: () => {
+          const needsScrolling = currentLeft !== newLeft || currentTop !== newTop;
 
-      view.scrollDOM.scrollTo(newLeft, newTop);
+          if (autoFocus && editable) {
+            if (needsScrolling) {
+              view.scrollDOM.addEventListener(
+                'scroll',
+                () => {
+                  view.focus();
+                },
+                { once: true },
+              );
+            } else {
+              view.focus();
+            }
+          }
+
+          view.scrollDOM.scrollTo(newLeft, newTop);
+        },
+      };
+
+      const handlerKey = typeof doc.scroll?.line === 'number' ? 'line' : 'default';
+      scrollHandlers[handlerKey]();
     });
   });
 }

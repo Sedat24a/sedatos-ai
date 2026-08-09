@@ -16,13 +16,17 @@ export function useGitLabDeploy() {
   const handleGitLabDeploy = async () => {
     const connection = getLocalStorage('gitlab_connection');
 
-    if (!connection?.token || !connection?.user) {
-      toast.error('Please connect your GitLab account in Settings > Connections first');
-      return false;
-    }
-
-    if (!currentChatId) {
-      toast.error('No active chat found');
+    const errorMessages = {
+      noConnection: 'Please connect your GitLab account in Settings > Connections first',
+      noChat: 'No active chat found',
+    };
+    const errorChecks = [
+      { key: 'noConnection', cond: !connection?.token || !connection?.user },
+      { key: 'noChat', cond: !currentChatId },
+    ];
+    const failed = errorChecks.find(check => check.cond);
+    if (failed) {
+      toast.error(errorMessages[failed.key]);
       return false;
     }
 
@@ -89,6 +93,12 @@ export function useGitLabDeploy() {
       async function getAllFiles(dirPath: string, basePath: string = ''): Promise<Record<string, string>> {
         const files: Record<string, string> = {};
         const entries = await container.fs.readdir(dirPath, { withFileTypes: true });
+        const dirExcludes = new Set(['node_modules', '.git', 'dist', 'build', '.cache', '.next']);
+        const fileSkipConditions: Array<(name: string) => boolean> = [
+          name => name.endsWith('.DS_Store'),
+          name => name.endsWith('.log'),
+          name => name.startsWith('.env'),
+        ];
 
         for (const entry of entries) {
           const fullPath = path.join(dirPath, entry.name);
@@ -97,21 +107,12 @@ export function useGitLabDeploy() {
           const relativePath = basePath ? `${basePath}/${entry.name}` : entry.name;
 
           // Skip node_modules, .git directories and other common excludes
-          if (
-            entry.isDirectory() &&
-            (entry.name === 'node_modules' ||
-              entry.name === '.git' ||
-              entry.name === 'dist' ||
-              entry.name === 'build' ||
-              entry.name === '.cache' ||
-              entry.name === '.next')
-          ) {
+          if (entry.isDirectory() && dirExcludes.has(entry.name)) {
             continue;
           }
 
           if (entry.isFile()) {
-            // Skip binary files, large files and other common excludes
-            if (entry.name.endsWith('.DS_Store') || entry.name.endsWith('.log') || entry.name.startsWith('.env')) {
+            if (fileSkipConditions.some(check => check(entry.name))) {
               continue;
             }
 

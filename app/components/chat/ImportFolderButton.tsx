@@ -25,6 +25,41 @@ export const ImportFolderButton: React.FC<ImportFolderButtonProps> = ({ classNam
       return include;
     });
 
+    const errorConfigs = {
+      NO_FILES: {
+        logMessage: 'File import failed - no valid files',
+        logData: { folderName: 'Unknown Folder' },
+        toastMessage: 'No files found in the selected folder',
+        error: new Error('No valid files found'),
+      },
+      TOO_MANY_FILES: {
+        logMessage: 'File import failed - too many files',
+        logData: (count: number) => ({ fileCount: count, maxFiles: MAX_FILES }),
+        toastMessage: (count: number) =>
+          `This folder contains ${count.toLocaleString()} files. This product is not yet optimized for very large projects. Please select a folder with fewer than ${MAX_FILES.toLocaleString()} files.`,
+        error: (count: number) => new Error(`Too many files: ${count}`),
+      },
+    } as const;
+
+    let errorType: keyof typeof errorConfigs | null = null;
+    if (filteredFiles.length === 0) {
+      errorType = 'NO_FILES';
+    } else if (filteredFiles.length > MAX_FILES) {
+      errorType = 'TOO_MANY_FILES';
+    }
+
+    if (errorType) {
+      const config = errorConfigs[errorType];
+      const count = filteredFiles.length;
+      const logData = typeof config.logData === 'function' ? config.logData(count) : config.logData;
+      const toastMessage = typeof config.toastMessage === 'function' ? config.toastMessage(count) : config.toastMessage;
+      const errorObj = typeof config.error === 'function' ? config.error(count) : config.error;
+      logStore.logError(config.logMessage, errorObj, logData);
+      toast.error(toastMessage);
+
+      return;
+    }
+
     if (filteredFiles.length === 0) {
       const error = new Error('No valid files found');
       logStore.logError('File import failed - no valid files', error, { folderName: 'Unknown Folder' });
