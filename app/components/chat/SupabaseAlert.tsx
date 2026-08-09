@@ -17,23 +17,29 @@ export function SupabaseChatAlert({ alert, clearAlert, postMessage }: Props) {
   const [isExecuting, setIsExecuting] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(true);
 
-  // Determine connection state
   const isConnected = !!(connection.token && connection.selectedProjectId);
 
-  // Set title and description based on connection state
-  const title = isConnected ? 'Supabase Query' : 'Supabase Connection Required';
-  const description = isConnected ? 'Execute database query' : 'Supabase connection required';
-  const message = isConnected
-    ? 'Please review the proposed changes and apply them to your database.'
-    : 'Please connect to Supabase to continue with this operation.';
+  const connectionConfigs: Record<string, { title: string; description: string; message: string; showConnectButton: boolean }> = {
+    true: {
+      title: 'Supabase Query',
+      description: 'Execute database query',
+      message: 'Please review the proposed changes and apply them to your database.',
+      showConnectButton: false,
+    },
+    false: {
+      title: 'Supabase Connection Required',
+      description: 'Supabase connection required',
+      message: 'Please connect to Supabase to continue with this operation.',
+      showConnectButton: true,
+    },
+  };
+
+  const { title, description, message, showConnectButton } = connectionConfigs[String(isConnected)];
 
   const handleConnectClick = () => {
     // Dispatch an event to open the Supabase connection dialog
     document.dispatchEvent(new CustomEvent('open-supabase-connection'));
   };
-
-  // Determine if we should show the Connect button or Apply Changes button
-  const showConnectButton = !isConnected;
 
   const executeSupabaseAction = async (sql: string) => {
     if (!connection.token || !connection.selectedProjectId) {
@@ -60,6 +66,21 @@ export function SupabaseChatAlert({ alert, clearAlert, postMessage }: Props) {
         const errorData = (await response.json()) as any;
         throw new Error(`Supabase query failed: ${errorData.error?.message || response.statusText}`);
       }
+      // ... rest of implementation
+    } catch (error) {
+      console.error(error);
+      postMessage(`Error: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setIsExecuting(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {/* ... JSX rendering using title, description, message, showConnectButton, executeSupabaseAction ... */}
+    </AnimatePresence>
+  );
+}
 
       const result = await response.json();
       console.log('Supabase query executed successfully:', result);

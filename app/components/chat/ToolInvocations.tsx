@@ -37,19 +37,23 @@ function JsonCodeBlock({ className, code, theme }: JsonCodeBlockProps) {
   let formattedCode = code;
 
   try {
-    if (typeof formattedCode === 'object') {
-      formattedCode = JSON.stringify(formattedCode, null, 2);
-    } else if (typeof formattedCode === 'string') {
-      // Attempt to parse and re-stringify for formatting
-      try {
-        const parsed = JSON.parse(formattedCode);
-        formattedCode = JSON.stringify(parsed, null, 2);
-      } catch {
-        // Leave as is if not JSON
-      }
+    const formatters: Record<string, (c: any) => string> = {
+      object: (c) => JSON.stringify(c, null, 2),
+      string: (c) => {
+        try {
+          const parsed = JSON.parse(c);
+          return JSON.stringify(parsed, null, 2);
+        } catch {
+          return c;
+        }
+      },
+    };
+
+    const formatter = formatters[typeof formattedCode];
+    if (formatter) {
+      formattedCode = formatter(formattedCode);
     }
   } catch (e) {
-    // If parsing fails, keep original code
     logger.error('Failed to parse JSON', { error: e });
   }
 
@@ -291,6 +295,12 @@ const ToolCallsList = memo(({ toolInvocations, toolCallAnnotations, addToolResul
 
   // Keyboard shortcut logic
   useEffect(() => {
+    const approvalMap: Record<string, TOOL_EXECUTION_APPROVAL> = {
+      Backspace: TOOL_EXECUTION_APPROVAL.REJECT,
+      Enter: TOOL_EXECUTION_APPROVAL.APPROVE,
+      Return: TOOL_EXECUTION_APPROVAL.APPROVE,
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ignore if focus is in an input/textarea/contenteditable
       const active = document.activeElement as HTMLElement | null;
@@ -309,23 +319,21 @@ const ToolCallsList = memo(({ toolInvocations, toolCallAnnotations, addToolResul
         return;
       }
 
-      // Cancel: Cmd/Ctrl + Backspace
-      if ((isMac ? e.metaKey : e.ctrlKey) && e.key === 'Backspace') {
-        e.preventDefault();
-        addToolResult({
-          toolCallId: openId,
-          result: TOOL_EXECUTION_APPROVAL.REJECT,
-        });
+      const metaPressed = isMac ? e.metaKey : e.ctrlKey;
+      if (!metaPressed) {
+        return;
       }
 
-      // Run tool: Cmd/Ctrl + Enter
-      if ((isMac ? e.metaKey : e.ctrlKey) && (e.key === 'Enter' || e.key === 'Return')) {
-        e.preventDefault();
-        addToolResult({
-          toolCallId: openId,
-          result: TOOL_EXECUTION_APPROVAL.APPROVE,
-        });
+      const result = approvalMap[e.key];
+      if (!result) {
+        return;
       }
+
+      e.preventDefault();
+      addToolResult({
+        toolCallId: openId,
+        result,
+      });
     };
     window.addEventListener('keydown', handleKeyDown);
 

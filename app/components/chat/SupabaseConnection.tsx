@@ -40,17 +40,30 @@ export function SupabaseConnection() {
 
   useEffect(() => {
     if (isConnected && currentChatId) {
-      const savedProjectId = localStorage.getItem(`supabase-project-${currentChatId}`);
+      const storageKey = `supabase-project-${currentChatId}`;
+      const savedProjectId = localStorage.getItem(storageKey);
 
       /*
        * If there's no saved project for this chat but there is a global selected project,
        * use the global one instead of clearing it
        */
-      if (!savedProjectId && supabaseConn.selectedProjectId) {
-        // Save the current global project to this chat
-        localStorage.setItem(`supabase-project-${currentChatId}`, supabaseConn.selectedProjectId);
-      } else if (savedProjectId && savedProjectId !== supabaseConn.selectedProjectId) {
-        selectProject(savedProjectId);
+      const actionMap = {
+        setProject: () => {
+          localStorage.setItem(storageKey, supabaseConn.selectedProjectId);
+        },
+        selectProject: () => {
+          selectProject(savedProjectId);
+        }
+      };
+
+      const conditionKey = !savedProjectId && supabaseConn.selectedProjectId
+        ? 'setProject'
+        : savedProjectId && savedProjectId !== supabaseConn.selectedProjectId
+        ? 'selectProject'
+        : '';
+
+      if (conditionKey) {
+        actionMap[conditionKey]();
       }
     }
   }, [isConnected, currentChatId]);

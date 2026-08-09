@@ -18,24 +18,6 @@ const IGNORE_PATTERNS = [
   '.vscode/**',
   '**/*.jpg',
   '**/*.jpeg',
-  '**/*.png',
-  'dist/**',
-  'build/**',
-  '.next/**',
-  'coverage/**',
-  '.cache/**',
-  '.vscode/**',
-  '.idea/**',
-  '**/*.log',
-  '**/.DS_Store',
-  '**/npm-debug.log*',
-  '**/yarn-debug.log*',
-  '**/yarn-error.log*',
-
-  // Include this so npm install runs much faster '**/*lock.json',
-  '**/*lock.yaml',
-];
-
 export function GitUrlImport() {
   const [searchParams] = useSearchParams();
   const { ready: historyReady, importChat } = useChatHistory();
@@ -58,13 +40,19 @@ export function GitUrlImport() {
           const filePaths = Object.keys(data).filter((filePath) => !ig.ignores(filePath));
           const textDecoder = new TextDecoder('utf-8');
 
+          const decodeStrategies: Record<string, (content: any) => string> = {
+            utf8: (content) => content,
+            default: (content) =>
+              content instanceof Uint8Array ? textDecoder.decode(content) : '',
+          };
+
           const fileContents = filePaths
             .map((filePath) => {
               const { data: content, encoding } = data[filePath];
+              const strategy = decodeStrategies[encoding] ?? decodeStrategies.default;
               return {
                 path: filePath,
-                content:
-                  encoding === 'utf8' ? content : content instanceof Uint8Array ? textDecoder.decode(content) : '',
+                content: strategy(content),
               };
             })
             .filter((f) => f.content);

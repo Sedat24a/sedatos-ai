@@ -247,17 +247,19 @@ export const ChatImpl = memo(
           retryDelay: 0,
         };
 
-        if (error.message) {
+        const parsedInfo = (() => {
+          if (!error.message) return {};
           try {
             const parsed = JSON.parse(error.message);
-
-            if (parsed.error || parsed.message) {
-              errorInfo = { ...errorInfo, ...parsed };
-            } else {
-              errorInfo.message = error.message;
-            }
+            return parsed.error || parsed.message
+              ? parsed
+              : { message: error.message };
           } catch {
-            errorInfo.message = error.message;
+            return { message: error.message };
+          }
+        })();
+
+        errorInfo = { ...errorInfo, ...parsedInfo };
           }
         }
 

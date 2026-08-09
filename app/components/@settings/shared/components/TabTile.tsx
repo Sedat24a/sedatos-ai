@@ -16,6 +16,15 @@ interface TabTileProps {
   children?: React.ReactNode;
 }
 
+// Map each tab key directly to its icon component
+const ICON_MAP: Record<TabVisibilityConfig, React.FC> = {
+  profile: TAB_ICONS.profile,
+  account: TAB_ICONS.account,
+  security: TAB_ICONS.security,
+  notifications: TAB_ICONS.notifications,
+  preferences: TAB_ICONS.preferences,
+};
+
 export const TabTile: React.FC<TabTileProps> = ({
   tab,
   onClick,
@@ -27,6 +36,9 @@ export const TabTile: React.FC<TabTileProps> = ({
   className,
   children,
 }: TabTileProps) => {
+  // Lookup icon component by tab key
+  const IconComponent = ICON_MAP[tab] || TAB_ICONS.default;
+
   return (
     <Tooltip.Provider delayDuration={0}>
       <Tooltip.Root>
@@ -42,6 +54,21 @@ export const TabTile: React.FC<TabTileProps> = ({
                 proximity={40}
                 inactiveZone={0.3}
                 movementDuration={0.4}
+              />
+              <div className="flex items-center space-x-2 p-4">
+                <IconComponent />
+                <span className="font-medium text-base">
+                  {TAB_LABELS[tab]}
+                </span>
+              </div>
+              {children}
+            </div>
+          </div>
+        </Tooltip.Trigger>
+      </Tooltip.Root>
+    </Tooltip.Provider>
+  );
+};
               />
               <div
                 onClick={onClick}

@@ -104,13 +104,19 @@ export function GitLabDeploymentDialog({ isOpen, onClose, projectName, files }: 
 
     const connection = getLocalStorage('gitlab_connection');
 
-    if (!connection?.token || !connection?.user) {
-      toast.error('Please connect your GitLab account in Settings > Connections first');
-      return;
-    }
+    const validations: Record<string, () => void> = {
+      noConnection: () => toast.error('Please connect your GitLab account in Settings > Connections first'),
+      noRepoName: () => toast.error('Repository name is required'),
+    };
 
-    if (!repoName.trim()) {
-      toast.error('Repository name is required');
+    const validationKey = !connection?.token || !connection?.user
+      ? 'noConnection'
+      : !repoName.trim()
+      ? 'noRepoName'
+      : '';
+
+    if (validationKey) {
+      validations[validationKey]();
       return;
     }
 

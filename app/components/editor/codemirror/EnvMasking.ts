@@ -40,7 +40,12 @@ export function createEnvMaskingExtension(getFilePath: () => string | undefined)
 
       buildDecorations(view: EditorView) {
         const filePath = getFilePath();
-        const isEnvFile = filePath?.endsWith('.env') || filePath?.includes('.env.') || filePath?.includes('/.env');
+        const fileTestMap: { [key: string]: (fp: string) => boolean } = {
+          endsWithEnv: (fp) => fp.endsWith('.env'),
+          dotEnvDot: (fp) => fp.includes('.env.'),
+          slashDotEnv: (fp) => fp.includes('/.env'),
+        };
+        const isEnvFile = filePath ? Object.values(fileTestMap).some(test => test(filePath)) : false;
 
         if (!isEnvFile) {
           return Decoration.none;

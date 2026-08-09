@@ -34,12 +34,16 @@ export const Artifact = memo(({ artifactId }: ArtifactProps) => {
   const artifacts = useStore(workbenchStore.artifacts);
   const artifact = artifacts[artifactId];
 
+  const actionFilters: Record<string, (action: any) => boolean> = {
+    supabase: () => false,
+    shell: (action) => !action.content?.includes('supabase'),
+  };
+
   const actions = useStore(
     computed(artifact.runner.actions, (actions) => {
-      // Filter out Supabase actions except for migrations
       return Object.values(actions).filter((action) => {
-        // Exclude actions with type 'supabase' or actions that contain 'supabase' in their content
-        return action.type !== 'supabase' && !(action.type === 'shell' && action.content?.includes('supabase'));
+        const filterFn = actionFilters[action.type];
+        return filterFn ? filterFn(action) : true;
       });
     }),
   );
@@ -201,6 +205,23 @@ const ActionList = memo(({ actions }: ActionListProps) => {
           const { status, type, content } = action;
           const isLast = index === actions.length - 1;
 
+          const statusIcons: { [key: string]: any } = {
+            running: {
+              default: <div className="i-svg-spinners:90-ring-with-bg"></div>,
+              start: <div className="i-ph:terminal-window-duotone"></div>,
+            },
+            pending: <div className="i-ph:clock-clockwise"></div>,
+            success: <div className="i-ph:check-circle-duotone"></div>,
+            error: <div className="i-ph:x-circle-duotone"></div>,
+          };
+
+          const iconEntry = statusIcons[status];
+          const icon = iconEntry
+            ? React.isValidElement(iconEntry)
+              ? iconEntry
+              : iconEntry[type] || iconEntry.default
+            : null;
+
           return (
             <motion.li
               key={index}
@@ -213,16 +234,18 @@ const ActionList = memo(({ actions }: ActionListProps) => {
               }}
             >
               <div className="flex items-center gap-1.5 text-sm">
-                <div className={classNames('text-lg', getIconColor(action.status))}>
-                  {status === 'running' ? (
-                    <>
-                      {type !== 'start' ? (
-                        <div className="i-svg-spinners:90-ring-with-bg"></div>
-                      ) : (
-                        <div className="i-ph:terminal-window-duotone"></div>
-                      )}
-                    </>
-                  ) : status === 'pending' ? (
+                <div className={classNames('text-lg', getIconColor(status))}>
+                  {icon}
+                </div>
+                {content}
+              </div>
+            </motion.li>
+          );
+        })}
+      </ul>
+    </motion.div>
+  );
+});
                     <div className="i-ph:circle-duotone"></div>
                   ) : status === 'complete' ? (
                     <div className="i-ph:check"></div>
@@ -272,25 +295,14 @@ const ActionList = memo(({ actions }: ActionListProps) => {
   );
 });
 
-function getIconColor(status: ActionState['status']) {
-  switch (status) {
-    case 'pending': {
-      return 'text-bolt-elements-textTertiary';
-    }
-    case 'running': {
-      return 'text-bolt-elements-loader-progress';
-    }
-    case 'complete': {
-      return 'text-bolt-elements-icon-success';
-    }
-    case 'aborted': {
-      return 'text-bolt-elements-textSecondary';
-    }
-    case 'failed': {
-      return 'text-bolt-elements-icon-error';
-    }
-    default: {
-      return undefined;
-    }
-  }
+const iconColorMap: Record<ActionState['status'], string> = {
+  pending: 'text-bolt-elements-textTertiary',
+  running: 'text-bolt-elements-loader-progress',
+  complete: 'text-bolt-elements-icon-success',
+  aborted: 'text-bolt-elements-textSecondary',
+  failed: 'text-bolt-elements-icon-error',
+};
+
+function getIconColor(status: ActionState['status']): string | undefined {
+  return iconColorMap[status];
 }

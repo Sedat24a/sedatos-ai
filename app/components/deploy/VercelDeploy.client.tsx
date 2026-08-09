@@ -149,13 +149,16 @@ export function useVercelDeploy() {
               const content = await container.fs.readFile(fullPath, 'utf-8');
 
               // Store with relative path from project root
-              let relativePath = fullPath;
+              const prefixReplacements: Record<string, string> = {
+                '/home/project/': '',
+                './': ''
+              };
 
-              if (fullPath.startsWith('/home/project/')) {
-                relativePath = fullPath.replace('/home/project/', '');
-              } else if (fullPath.startsWith('./')) {
-                relativePath = fullPath.replace('./', '');
-              }
+              const relativePath = Object.entries(prefixReplacements).reduce(
+                (currentPath, [prefix, replacement]) =>
+                  currentPath.startsWith(prefix) ? currentPath.replace(prefix, replacement) : currentPath,
+                fullPath
+              );
 
               allProjectFiles[relativePath] = content;
             } catch (error) {

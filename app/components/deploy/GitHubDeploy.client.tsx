@@ -16,14 +16,21 @@ export function useGitHubDeploy() {
   const handleGitHubDeploy = async () => {
     const connection = getLocalStorage('github_connection');
 
-    if (!connection?.token || !connection?.user) {
-      toast.error('Please connect your GitHub account in Settings > Connections first');
-      return false;
-    }
+    const preDeployErrors = {
+      noConnection: 'Please connect your GitHub account in Settings > Connections first',
+      noChat: 'No active chat found',
+    };
 
-    if (!currentChatId) {
-      toast.error('No active chat found');
-      return false;
+    const preDeployChecks = [
+      { check: () => !connection?.token || !connection?.user, key: 'noConnection' },
+      { check: () => !currentChatId, key: 'noChat' },
+    ];
+
+    for (const { check, key } of preDeployChecks) {
+      if (check()) {
+        toast.error(preDeployErrors[key]);
+        return false;
+      }
     }
 
     try {
@@ -90,28 +97,27 @@ export function useGitHubDeploy() {
         const files: Record<string, string> = {};
         const entries = await container.fs.readdir(dirPath, { withFileTypes: true });
 
+        const excludedDirs = new Set(['node_modules', '.git', 'dist', 'build', '.cache', '.next']);
+        const excludedFileSuffixes = ['.DS_Store', '.log'];
+        const excludedFilePrefixes = ['.env'];
+
         for (const entry of entries) {
           const fullPath = path.join(dirPath, entry.name);
 
           // Create a relative path without the leading slash for GitHub
           const relativePath = basePath ? `${basePath}/${entry.name}` : entry.name;
 
-          // Skip node_modules, .git directories and other common excludes
-          if (
-            entry.isDirectory() &&
-            (entry.name === 'node_modules' ||
-              entry.name === '.git' ||
-              entry.name === 'dist' ||
-              entry.name === 'build' ||
-              entry.name === '.cache' ||
-              entry.name === '.next')
-          ) {
+          // Skip excluded directories
+          if (entry.isDirectory() && excludedDirs.has(entry.name)) {
             continue;
           }
 
           if (entry.isFile()) {
-            // Skip binary files, large files and other common excludes
-            if (entry.name.endsWith('.DS_Store') || entry.name.endsWith('.log') || entry.name.startsWith('.env')) {
+            // Skip excluded files
+            if (
+              excludedFileSuffixes.some(suffix => entry.name.endsWith(suffix)) ||
+              excludedFilePrefixes.some(prefix => entry.name.startsWith(prefix))
+            ) {
               continue;
             }
 

@@ -106,22 +106,28 @@ export const ChatBox: React.FC<ChatBoxProps> = (props) => {
       </svg>
       <div>
         <ClientOnly>
-          {() => (
-            <div className={props.isModelSettingsCollapsed ? 'hidden' : ''}>
-              <ModelSelector
-                key={props.provider?.name + ':' + props.modelList.length}
-                model={props.model}
-                setModel={props.setModel}
-                modelList={props.modelList}
-                provider={props.provider}
-                setProvider={props.setProvider}
-                providerList={props.providerList || (PROVIDER_LIST as ProviderInfo[])}
-                apiKeys={props.apiKeys}
-                modelLoading={props.isModelLoading}
-              />
-              {(props.providerList || []).length > 0 &&
-                props.provider &&
-                !LOCAL_PROVIDERS.includes(props.provider.name) && (
+          {() => {
+            const showApiKeyManager =
+              (props.providerList || []).length > 0 &&
+              props.provider &&
+              !LOCAL_PROVIDERS.includes(props.provider.name);
+
+            const renderMap = {
+              modelSelector: (
+                <ModelSelector
+                  key={props.provider?.name + ':' + props.modelList.length}
+                  model={props.model}
+                  setModel={props.setModel}
+                  modelList={props.modelList}
+                  provider={props.provider}
+                  setProvider={props.setProvider}
+                  providerList={props.providerList || (PROVIDER_LIST as ProviderInfo[])}
+                  apiKeys={props.apiKeys}
+                  modelLoading={props.isModelLoading}
+                />
+              ),
+              apiKeyManager:
+                showApiKeyManager && (
                   <APIKeyManager
                     provider={props.provider}
                     apiKey={props.apiKeys[props.provider.name] || ''}
@@ -129,9 +135,16 @@ export const ChatBox: React.FC<ChatBoxProps> = (props) => {
                       props.onApiKeysChange(props.provider.name, key);
                     }}
                   />
-                )}
-            </div>
-          )}
+                ),
+            };
+
+            return (
+              <div className={props.isModelSettingsCollapsed ? 'hidden' : ''}>
+                {renderMap.modelSelector}
+                {renderMap.apiKeyManager}
+              </div>
+            );
+          }}
         </ClientOnly>
       </div>
       <FilePreview

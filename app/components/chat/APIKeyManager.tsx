@@ -18,17 +18,11 @@ const apiKeyMemoizeCache: { [k: string]: Record<string, string> } = {};
 
 export function getApiKeysFromCookies() {
   const storedApiKeys = Cookies.get('apiKeys');
-  let parsedKeys: Record<string, string> = {};
-
-  if (storedApiKeys) {
-    parsedKeys = apiKeyMemoizeCache[storedApiKeys];
-
-    if (!parsedKeys) {
-      parsedKeys = apiKeyMemoizeCache[storedApiKeys] = JSON.parse(storedApiKeys);
-    }
+  if (!storedApiKeys) {
+    return {};
   }
-
-  return parsedKeys;
+  const memoized = apiKeyMemoizeCache[storedApiKeys];
+  return memoized || (apiKeyMemoizeCache[storedApiKeys] = JSON.parse(storedApiKeys));
 }
 
 // eslint-disable-next-line @typescript-eslint/naming-convention

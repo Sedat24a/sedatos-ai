@@ -78,7 +78,47 @@ export default function GitCloneButton({ importChat, className }: GitCloneButton
 
           // Skip binary files
           if (
-            content instanceof Uint8Array &&
+            content instanceof Uint8Array
+          ) {
+            skippedFiles.push(filePath);
+            continue;
+          }
+
+          // Skip large files
+          const size = content instanceof Uint8Array ? content.length : content.length;
+          if (size > MAX_FILE_SIZE || totalSize + size > MAX_TOTAL_SIZE) {
+            skippedFiles.push(filePath);
+            continue;
+          }
+
+          // Decode file content based on encoding
+          const decoderMap: { [key: string]: (input: any) => string } = {
+            base64: (input: string) => {
+              const binaryString = atob(input);
+              const bytes = Uint8Array.from(binaryString, c => c.charCodeAt(0));
+              return textDecoder.decode(bytes);
+            },
+            'utf-8': (input: Uint8Array) => textDecoder.decode(input),
+            'utf-16': (input: Uint8Array) => new TextDecoder('utf-16').decode(input),
+          };
+          const decodeFn = decoderMap[encoding];
+          const fileText = decodeFn ? decodeFn(content) : content.toString();
+
+          fileContents.push({ filePath, content: fileText });
+          totalSize += fileText.length;
+        }
+
+        // ... rest of logic using fileContents and skippedFiles
+      }
+    } catch (error) {
+      // error handling
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ... render logic
+}
             !filePath.match(/\.(txt|md|astro|mjs|js|jsx|ts|tsx|json|html|css|scss|less|yml|yaml|xml|svg|vue|svelte)$/i)
           ) {
             skippedFiles.push(filePath);

@@ -112,6 +112,12 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
       let page = 1;
       let hasMore = true;
 
+      const errorHandlers: Record<number, { log: string; toast: string }> = {
+        401: { log: 'Unauthorized GitHub token', toast: 'Invalid GitHub token' },
+        403: { log: 'Forbidden access to repos', toast: 'Access denied to GitHub repos' },
+        404: { log: 'GitHub API endpoint not found', toast: 'GitHub API endpoint not found' },
+      };
+
       while (hasMore) {
         const requestUrl = `https://api.github.com/user/repos?sort=updated&per_page=100&page=${page}&affiliation=owner,organization_member`;
         const response = await fetch(requestUrl, {
@@ -160,7 +166,6 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
         try {
           const repos = (await response.json()) as GitHubRepoInfo[];
           allRepos = allRepos.concat(repos);
-
           if (repos.length < 100) {
             hasMore = false;
           } else {
@@ -189,28 +194,21 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
     e.preventDefault();
 
     const connection = getLocalStorage('github_connection');
-
-    if (!connection?.token || !connection?.user) {
-      toast.error('Please connect your GitHub account in Settings > Connections first');
-      return;
-    }
-
-    if (!repoName.trim()) {
-      toast.error('Repository name is required');
-      return;
-    }
-
-    // Validate repository name
     const sanitizedName = sanitizeRepoName(repoName);
 
-    if (!sanitizedName || sanitizedName.length < 1) {
-      toast.error('Repository name must contain at least one alphanumeric character');
-      return;
-    }
+    const validations: [boolean, string][] = [
+      [!!connection?.token && !!connection?.user, 'Please connect your GitHub account in Settings > Connections first'],
+      [!!repoName.trim(), 'Repository name is required'],
+      [!!sanitizedName && sanitizedName.length >= 1, 'Repository name must contain at least one alphanumeric character'],
+      [sanitizedName.length <= 100, 'Repository name is too long (maximum 100 characters)'],
+    ];
 
-    if (sanitizedName.length > 100) {
-      toast.error('Repository name is too long (maximum 100 characters)');
-      return;
+    for (const [isValid, errorMsg] of validations) {
+      if (!isValid) {
+        toast.error(errorMsg);
+        return;
+      }
+    }
     }
 
     // Update the repo name field with the sanitized version if it was changed
