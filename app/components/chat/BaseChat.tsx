@@ -37,9 +37,9 @@ import LlmErrorAlert from './LLMApiAlert';
 const TEXTAREA_MIN_HEIGHT = 76;
 
 interface BaseChatProps {
-  textareaRef?: React.RefObject<HTMLTextAreaElement> | undefined;
-  messageRef?: RefCallback<HTMLDivElement> | undefined;
-  scrollRef?: RefCallback<HTMLDivElement> | undefined;
+  textareaRef?: React.RefObject<HTMLTextAreaElement>;
+  messageRef?: RefCallback<HTMLDivElement>;
+  scrollRef?: RefCallback<HTMLDivElement>;
   showChat?: boolean;
   chatStarted?: boolean;
   isStreaming?: boolean;
@@ -72,7 +72,7 @@ interface BaseChatProps {
   clearDeployAlert?: () => void;
   llmErrorAlert?: LlmErrorAlertType;
   clearLlmErrorAlert?: () => void;
-  data?: JSONValue[] | undefined;
+  data?: JSONValue[];
   chatMode?: 'discuss' | 'build';
   setChatMode?: (mode: 'discuss' | 'build') => void;
   append?: (message: Message) => void;
