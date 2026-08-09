@@ -30,13 +30,5 @@ export function isAllowedUrl(input: string): boolean {
   const url = new URL(input);
   const hostname = url.hostname.toLowerCase();
 
-  if (BLOCKED_HOSTNAMES.has(hostname)) {
-    return false;
-  }
-
-  if (PRIVATE_IP_PATTERNS.some((pattern) => pattern.test(hostname))) {
-    return false;
-  }
-
-  return true;
+  return !BLOCKED_HOSTNAMES.has(hostname) && !PRIVATE_IP_PATTERNS.some((pattern) => pattern.test(hostname));
 }

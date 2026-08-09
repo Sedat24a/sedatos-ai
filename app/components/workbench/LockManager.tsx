@@ -57,21 +57,11 @@ export function LockManager() {
   // Filter and sort the locked items
   const filteredAndSortedItems = lockedItems
     .filter((item) => {
-      // Apply type filter
-      if (filter === 'files' && item.type !== 'file') {
-        return false;
-      }
-
-      if (filter === 'folders' && item.type !== 'folder') {
-        return false;
-      }
-
-      // Apply search filter
-      if (searchTerm && !item.path.toLowerCase().includes(searchTerm.toLowerCase())) {
-        return false;
-      }
-
-      return true;
+      return (
+        (filter !== 'files' || item.type === 'file') &&
+        (filter !== 'folders' || item.type === 'folder') &&
+        (!searchTerm || item.path.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
     })
     .sort((a, b) => {
       return a.path.localeCompare(b.path);

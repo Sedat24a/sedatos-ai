@@ -51,14 +51,6 @@ async function fetchRepoContentsCloudflare(repo: string, githubToken?: string) {
 
   // Filter for files only (not directories) and limit size
   const files = treeData.tree.filter((item: any) => {
-    if (item.type !== 'blob') {
-      return false;
-    }
-
-    if (item.path.startsWith('.git/')) {
-      return false;
-    }
-
     // Allow lock files even if they're large
     const isLockFile =
       item.path.endsWith('package-lock.json') ||
@@ -66,11 +58,11 @@ async function fetchRepoContentsCloudflare(repo: string, githubToken?: string) {
       item.path.endsWith('pnpm-lock.yaml');
 
     // For non-lock files, limit size to 100KB
-    if (!isLockFile && item.size >= 100000) {
-      return false;
-    }
-
-    return true;
+    return (
+      item.type === 'blob' &&
+      !item.path.startsWith('.git/') &&
+      (isLockFile || item.size < 100000)
+    );
   });
 
   // Fetch file contents in batches to avoid overwhelming the API
