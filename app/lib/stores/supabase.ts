@@ -96,7 +96,7 @@ export function updateSupabaseConnection(connection: Partial<SupabaseConnectionS
   if (connection.user !== undefined || connection.token !== undefined) {
     const newUser = connection.user !== undefined ? connection.user : currentState.user;
     const newToken = connection.token !== undefined ? connection.token : currentState.token;
-    connection.isConnected = !!(newUser && newToken);
+    connection.isConnected = Boolean(newUser && newToken);
   }
 
   if (connection.selectedProjectId !== undefined) {
@@ -122,6 +122,7 @@ export function updateSupabaseConnection(connection: Partial<SupabaseConnectionS
       connection.credentials = undefined;
     }
   }
+}
 
   const newState = { ...currentState, ...connection };
   supabaseConnection.set(newState);

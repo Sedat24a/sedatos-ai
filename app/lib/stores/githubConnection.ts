@@ -48,7 +48,7 @@ if (typeof window !== 'undefined') {
 }
 
 // Computed store for checking if connected
-export const isGitHubConnected = computed(githubConnectionAtom, (connection) => !!connection.user);
+export const isGitHubConnected = computed(githubConnectionAtom, (connection) => Boolean(connection.user));
 
 // Computed store for GitHub stats summary
 export const githubStatsSummary = computed(githubConnectionAtom, (connection) => {

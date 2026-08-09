@@ -752,7 +752,7 @@ export default function NetlifyTab() {
                       (site) => site.published_deploy?.state === 'ready' && site.ssl_url,
                     ).length;
                     const sslEnabled = sites.filter((site) => !!site.ssl_url).length;
-                    const customDomain = sites.filter((site) => !!site.custom_domain).length;
+                    const customDomain = sites.filter((site) => Boolean(site.custom_domain)).length;
                     const needsAttention = sites.filter(
                       (site) => site.published_deploy?.state === 'error' || !site.published_deploy,
                     ).length;

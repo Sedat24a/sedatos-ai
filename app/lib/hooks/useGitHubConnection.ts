@@ -236,7 +236,7 @@ export function useGitHubConnection(): UseGitHubConnectionReturn {
   }, [connection]);
 
   return {
-    isConnected: !!connection?.user,
+    isConnected: Boolean(connection?.user),
     isLoading,
     isConnecting: connecting,
     connection,
@@ -246,5 +246,5 @@ export function useGitHubConnection(): UseGitHubConnectionReturn {
     disconnect,
     refreshConnection,
     testConnection,
-  };
+  };  
 }

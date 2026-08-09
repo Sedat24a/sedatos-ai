@@ -5,7 +5,7 @@ import JSZip from 'jszip';
 function isCloudflareEnvironment(context: any): boolean {
   // Check if we're in production AND have Cloudflare Pages specific env vars
   const isProduction = process.env.NODE_ENV === 'production';
-  const hasCfPagesVars = !!(
+  const hasCfPagesVars = Boolean(
     context?.cloudflare?.env?.CF_PAGES ||
     context?.cloudflare?.env?.CF_PAGES_URL ||
     context?.cloudflare?.env?.CF_PAGES_COMMIT_SHA

@@ -158,7 +158,7 @@ export function useSupabaseConnection() {
     selectProject,
     handleCreateProject,
     updateToken: (token: string) => updateSupabaseConnection({ ...connection, token }),
-    isConnected: !!(connection.user && connection.token),
+    isConnected: Boolean(connection.user && connection.token),
     fetchProjectApiKeys: (projectId: string) => {
       if (connection.token) {
         return fetchProjectApiKeys(projectId, connection.token);
