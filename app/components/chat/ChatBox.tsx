@@ -47,22 +47,22 @@ interface ChatBoxProps {
   qrModalOpen: boolean;
   setQrModalOpen: (open: boolean) => void;
   handleFileUpload: () => void;
-  setProvider?: ((provider: ProviderInfo) => void) | undefined;
-  model?: string | undefined;
-  setModel?: ((model: string) => void) | undefined;
-  setUploadedFiles?: ((files: File[]) => void) | undefined;
-  setImageDataList?: ((dataList: string[]) => void) | undefined;
-  handleInputChange?: ((event: React.ChangeEvent<HTMLTextAreaElement>) => void) | undefined;
-  handleStop?: (() => void) | undefined;
-  enhancingPrompt?: boolean | undefined;
-  enhancePrompt?: (() => void) | undefined;
+  setProvider?: (provider: ProviderInfo) => void;
+  model?: string;
+  setModel?: (model: string) => void;
+  setUploadedFiles?: (files: File[]) => void;
+  setImageDataList?: (dataList: string[]) => void;
+  handleInputChange?: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  handleStop?: () => void;
+  enhancingPrompt?: boolean;
+  enhancePrompt?: () => void;
   onWebSearchResult?: (result: string) => void;
   chatMode?: 'discuss' | 'build';
   setChatMode?: (mode: 'discuss' | 'build') => void;
   designScheme?: DesignScheme;
   setDesignScheme?: (scheme: DesignScheme) => void;
   selectedElement?: ElementInfo | null;
-  setSelectedElement?: ((element: ElementInfo | null) => void) | undefined;
+  setSelectedElement?: (element: ElementInfo | null) => void;
 }
 
 export const ChatBox: React.FC<ChatBoxProps> = (props) => {
