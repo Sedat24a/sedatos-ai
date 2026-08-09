@@ -249,6 +249,7 @@ ${value.content}
 
         await container.fs.writeFile(key, value.content, { encoding: value.isBinary ? undefined : 'utf8' });
       } else {
+        // intentionally left empty
       }
     });
 
