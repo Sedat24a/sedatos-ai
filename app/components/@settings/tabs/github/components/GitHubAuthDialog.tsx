@@ -37,6 +37,24 @@ export function GitHubAuthDialog({ isOpen, onClose, onSuccess }: GitHubAuthDialo
     onClose();
   };
 
+  const DialogHeader = ({ onClose }: { onClose: () => void }) => (
+    <div className="flex items-center justify-between">
+      <h2 className="text-lg font-semibold text-bolt-elements-textPrimary">Connect to GitHub</h2>
+      <button
+        onClick={onClose}
+        className="p-1 rounded-md hover:bg-bolt-elements-item-backgroundActive/10"
+      >
+        <div className="i-ph:x w-4 h-4 text-bolt-elements-textSecondary" />
+      </button>
+    </div>
+  );
+
+  const InfoBox = ({ children }: { children: React.ReactNode }) => (
+    <div className="text-xs text-bolt-elements-textSecondary bg-bolt-elements-background-depth-1 p-3 rounded-lg">
+      {children}
+    </div>
+  );
+
   return (
     <Dialog.Root open={isOpen}>
       <Dialog.Portal>
@@ -53,17 +71,9 @@ export function GitHubAuthDialog({ isOpen, onClose, onSuccess }: GitHubAuthDialo
             exit={{ opacity: 0, scale: 0.9 }}
           >
             <div className="p-6 space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-bolt-elements-textPrimary">Connect to GitHub</h2>
-                <button
-                  onClick={handleClose}
-                  className="p-1 rounded-md hover:bg-bolt-elements-item-backgroundActive/10"
-                >
-                  <div className="i-ph:x w-4 h-4 text-bolt-elements-textSecondary" />
-                </button>
-              </div>
+              <DialogHeader onClose={handleClose} />
 
-              <div className="text-xs text-bolt-elements-textSecondary bg-bolt-elements-background-depth-1 p-3 rounded-lg">
+              <InfoBox>
                 <p className="flex items-center gap-1 mb-1">
                   <span className="i-ph:lightbulb w-3.5 h-3.5 text-bolt-elements-icon-success" />
                   <span className="font-medium">Tip:</span> You need a GitHub token to deploy repositories.

@@ -45,6 +45,49 @@ export function McpTools() {
 
   const serverEntries = useMemo(() => Object.entries(serverTools), [serverTools]);
 
+  const MCPToolsDialogContent = ({
+    serverEntries,
+    isCheckingServers,
+    checkServerAvailability,
+  }: {
+    serverEntries: [string, any][];
+    isCheckingServers: boolean;
+    checkServerAvailability: () => void;
+  }) => (
+    <Dialog className="max-w-4xl w-full p-6">
+      <div className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
+        <DialogTitle>
+          <div className="i-bolt:mcp text-xl" />
+          MCP tools
+        </DialogTitle>
+        <div className="space-y-4">
+          <div>
+            <div className="flex justify-end items-center mb-2">
+              <button
+                onClick={checkServerAvailability}
+                disabled={isCheckingServers || serverEntries.length === 0}
+                className={classNames(
+                  'px-3 py-1.5 rounded-lg text-sm',
+                  'bg-bolt-elements-background-depth-3 hover:bg-bolt-elements-background-depth-4',
+                  'text-bolt-elements-textPrimary',
+                  'transition-all duration-200',
+                  'flex items-center gap-2',
+                  'disabled:opacity-50 disabled:cursor-not-allowed',
+                )}
+              >
+                {isCheckingServers ? (
+                  <div className="i-svg-spinners:90-ring-with-bg w-3 h-3 text-bolt-elements-loader-progress animate-spin" />
+                ) : (
+                  <div className="i-ph:arrow-counter-clockwise w-3 h-3" />
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Dialog>
+  );
+
   return (
     <div className="relative">
       <div className="flex">
@@ -64,32 +107,15 @@ export function McpTools() {
 
       <DialogRoot open={isDialogOpen} onOpenChange={handleDialogOpen}>
         {isDialogOpen && (
-          <Dialog className="max-w-4xl w-full p-6">
-            <div className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
-              <DialogTitle>
-                <div className="i-bolt:mcp text-xl"></div>
-                MCP tools
-              </DialogTitle>
-
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-end items-center mb-2">
-                    <button
-                      onClick={checkServerAvailability}
-                      disabled={isCheckingServers || serverEntries.length === 0}
-                      className={classNames(
-                        'px-3 py-1.5 rounded-lg text-sm',
-                        'bg-bolt-elements-background-depth-3 hover:bg-bolt-elements-background-depth-4',
-                        'text-bolt-elements-textPrimary',
-                        'transition-all duration-200',
-                        'flex items-center gap-2',
-                        'disabled:opacity-50 disabled:cursor-not-allowed',
-                      )}
-                    >
-                      {isCheckingServers ? (
-                        <div className="i-svg-spinners:90-ring-with-bg w-3 h-3 text-bolt-elements-loader-progress animate-spin" />
-                      ) : (
-                        <div className="i-ph:arrow-counter-clockwise w-3 h-3" />
+          <MCPToolsDialogContent
+            serverEntries={serverEntries}
+            isCheckingServers={isCheckingServers}
+            checkServerAvailability={checkServerAvailability}
+          />
+        )}
+      </DialogRoot>
+    </div>
+  );
                       )}
                       Check availability
                     </button>

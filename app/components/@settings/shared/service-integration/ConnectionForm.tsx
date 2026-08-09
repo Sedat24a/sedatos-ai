@@ -47,6 +47,39 @@ export function ConnectionForm({
   connectedMessage = `Connected to ${serviceName}`,
   children,
 }: ConnectionFormProps) {
+  const EnvironmentTip = ({ variable }) => (
+    <div className="text-xs text-bolt-elements-textSecondary bg-bolt-elements-background-depth-1 dark:bg-bolt-elements-background-depth-1 p-3 rounded-lg mb-4">
+      <p className="flex items-center gap-1 mb-1">
+        <span className="i-ph:lightbulb w-3.5 h-3.5 text-bolt-elements-icon-success dark:text-bolt-elements-icon-success" />
+        <span className="font-medium">Tip:</span> You can also set the{' '}
+        <code className="px-1 py-0.5 bg-bolt-elements-background-depth-2 dark:bg-bolt-elements-background-depth-2 rounded">
+          {variable}
+        </code>{' '}
+        environment variable to connect automatically.
+      </p>
+    </div>
+  );
+
+  const TokenTypeSelector = ({ selectedTokenType, onTokenTypeChange, tokenTypes, isConnecting }) => (
+    <div>
+      <label className="block text-sm text-bolt-elements-textSecondary dark:text-bolt-elements-textSecondary mb-2">
+        Token Type
+      </label>
+      <select
+        value={selectedTokenType}
+        onChange={(e) => onTokenTypeChange(e.target.value)}
+        disabled={isConnecting}
+        className={classNames('w-full px-3 py-2 rounded-lg text-sm')}
+      >
+        {tokenTypes.map((type) => (
+          <option key={type} value={type}>
+            {type}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
   return (
     <motion.div
       className="bg-bolt-elements-background dark:bg-bolt-elements-background border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor rounded-lg"
@@ -57,31 +90,17 @@ export function ConnectionForm({
       <div className="p-6 space-y-6">
         {!isConnected ? (
           <div className="space-y-4">
-            {environmentVariable && (
-              <div className="text-xs text-bolt-elements-textSecondary bg-bolt-elements-background-depth-1 dark:bg-bolt-elements-background-depth-1 p-3 rounded-lg mb-4">
-                <p className="flex items-center gap-1 mb-1">
-                  <span className="i-ph:lightbulb w-3.5 h-3.5 text-bolt-elements-icon-success dark:text-bolt-elements-icon-success" />
-                  <span className="font-medium">Tip:</span> You can also set the{' '}
-                  <code className="px-1 py-0.5 bg-bolt-elements-background-depth-2 dark:bg-bolt-elements-background-depth-2 rounded">
-                    {environmentVariable}
-                  </code>{' '}
-                  environment variable to connect automatically.
-                </p>
-              </div>
-            )}
+            {environmentVariable && <EnvironmentTip variable={environmentVariable} />}
 
             <form onSubmit={onConnect} className="space-y-4">
               {tokenTypes && tokenTypes.length > 1 && onTokenTypeChange && (
-                <div>
-                  <label className="block text-sm text-bolt-elements-textSecondary dark:text-bolt-elements-textSecondary mb-2">
-                    Token Type
-                  </label>
-                  <select
-                    value={selectedTokenType}
-                    onChange={(e) => onTokenTypeChange(e.target.value)}
-                    disabled={isConnecting}
-                    className={classNames(
-                      'w-full px-3 py-2 rounded-lg text-sm',
+                <TokenTypeSelector
+                  selectedTokenType={selectedTokenType}
+                  onTokenTypeChange={onTokenTypeChange}
+                  tokenTypes={tokenTypes}
+                  isConnecting={isConnecting}
+                />
+              )}
                       'bg-bolt-elements-background-depth-1 dark:bg-bolt-elements-background-depth-1',
                       'border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor',
                       'text-bolt-elements-textPrimary dark:text-bolt-elements-textPrimary',

@@ -9,6 +9,31 @@ interface AvatarDropdownProps {
   onSelectTab: (tab: TabType) => void;
 }
 
+interface AvatarDisplayProps {
+  avatar?: string;
+  username?: string;
+}
+
+const AvatarDisplay = ({ avatar, username }: AvatarDisplayProps) => {
+  if (avatar) {
+    return (
+      <img
+        src={avatar}
+        alt={username || 'Profile'}
+        className="w-full h-full rounded-full object-cover"
+        loading="eager"
+        decoding="sync"
+      />
+    );
+  }
+
+  return (
+    <div className="w-full h-full rounded-full flex items-center justify-center bg-white dark:bg-gray-800 text-gray-400 dark:text-gray-500">
+      <div className="i-ph:user w-6 h-6" />
+    </div>
+  );
+};
+
 export const AvatarDropdown = ({ onSelectTab }: AvatarDropdownProps) => {
   const profile = useStore(profileStore) as Profile;
 
@@ -20,19 +45,7 @@ export const AvatarDropdown = ({ onSelectTab }: AvatarDropdownProps) => {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >
-          {profile?.avatar ? (
-            <img
-              src={profile.avatar}
-              alt={profile?.username || 'Profile'}
-              className="w-full h-full rounded-full object-cover"
-              loading="eager"
-              decoding="sync"
-            />
-          ) : (
-            <div className="w-full h-full rounded-full flex items-center justify-center bg-white dark:bg-gray-800 text-gray-400 dark:text-gray-500">
-              <div className="i-ph:user w-6 h-6" />
-            </div>
-          )}
+          <AvatarDisplay avatar={profile?.avatar} username={profile?.username} />
         </motion.button>
       </DropdownMenu.Trigger>
 

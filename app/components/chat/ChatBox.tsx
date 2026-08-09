@@ -65,6 +65,27 @@ interface ChatBoxProps {
   setSelectedElement?: ((element: ElementInfo | null) => void) | undefined;
 }
 
+const PromptEffect: React.FC = () => (
+  <svg className={classNames(styles.PromptEffectContainer)}>
+    <defs>
+      <linearGradient
+        id="line-gradient"
+        x1="20%"
+        y1="0%"
+        x2="-14%"
+        y2="10%"
+        gradientUnits="userSpaceOnUse"
+        gradientTransform="rotate(-45)"
+      >
+        <stop offset="0%" stopColor="#b44aff" stopOpacity="0%"></stop>
+        <stop offset="40%" stopColor="#b44aff" stopOpacity="80%"></stop>
+        <stop offset="50%" stopColor="#b44aff" stopOpacity="80%"></stop>
+        <stop offset="100%" stopColor="#b44aff" stopOpacity="0%"></stop>
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
 export const ChatBox: React.FC<ChatBoxProps> = (props) => {
   return (
     <div
@@ -78,21 +99,7 @@ export const ChatBox: React.FC<ChatBoxProps> = (props) => {
          */
       )}
     >
-      <svg className={classNames(styles.PromptEffectContainer)}>
-        <defs>
-          <linearGradient
-            id="line-gradient"
-            x1="20%"
-            y1="0%"
-            x2="-14%"
-            y2="10%"
-            gradientUnits="userSpaceOnUse"
-            gradientTransform="rotate(-45)"
-          >
-            <stop offset="0%" stopColor="#b44aff" stopOpacity="0%"></stop>
-            <stop offset="40%" stopColor="#b44aff" stopOpacity="80%"></stop>
-            <stop offset="50%" stopColor="#b44aff" stopOpacity="80%"></stop>
-            <stop offset="100%" stopColor="#b44aff" stopOpacity="0%"></stop>
+      <PromptEffect />
           </linearGradient>
           <linearGradient id="shine-gradient">
             <stop offset="0%" stopColor="white" stopOpacity="0%"></stop>

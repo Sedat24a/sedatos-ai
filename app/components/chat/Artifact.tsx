@@ -53,15 +53,6 @@ export const Artifact = memo(({ artifactId }: ArtifactProps) => {
     if (actions.length && !showActions && !userToggledActions.current) {
       setShowActions(true);
     }
-
-    if (actions.length !== 0 && artifact.type === 'bundled') {
-      const finished = !actions.find(
-        (action) => action.status !== 'complete' && !(action.type === 'start' && action.status === 'running'),
-      );
-
-      if (allActionFinished !== finished) {
-        setAllActionFinished(finished);
-      }
     }
   }, [actions, artifact.type, allActionFinished]);
 
@@ -77,27 +68,32 @@ export const Artifact = memo(({ artifactId }: ArtifactProps) => {
           : 'Creating Project...' // Title during initial creation
       : artifact?.title; // Fallback to original title for non-bundled or if artifact is missing
 
+  const toggleWorkbench = () => {
+    const showWorkbench = workbenchStore.showWorkbench.get();
+    workbenchStore.showWorkbench.set(!showWorkbench);
+  };
+
+  const ArtifactHeader = ({ dynamicTitle }) => (
+    <button
+      className="flex items-stretch bg-bolt-elements-artifacts-background hover:bg-bolt-elements-artifacts-backgroundHover w-full overflow-hidden"
+      onClick={toggleWorkbench}
+    >
+      <div className="px-5 p-3.5 w-full text-left">
+        <div className="w-full text-bolt-elements-textPrimary font-medium leading-5 text-sm">
+          {dynamicTitle}
+        </div>
+        <div className="w-full text-bolt-elements-textSecondary text-xs mt-0.5">
+          Click to open Workbench
+        </div>
+      </div>
+    </button>
+  );
+
   return (
     <>
       <div className="artifact border border-bolt-elements-borderColor flex flex-col overflow-hidden rounded-lg w-full transition-border duration-150">
         <div className="flex">
-          <button
-            className="flex items-stretch bg-bolt-elements-artifacts-background hover:bg-bolt-elements-artifacts-backgroundHover w-full overflow-hidden"
-            onClick={() => {
-              const showWorkbench = workbenchStore.showWorkbench.get();
-              workbenchStore.showWorkbench.set(!showWorkbench);
-            }}
-          >
-            <div className="px-5 p-3.5 w-full text-left">
-              <div className="w-full text-bolt-elements-textPrimary font-medium leading-5 text-sm">
-                {/* Use the dynamic title here */}
-                {dynamicTitle}
-              </div>
-              <div className="w-full w-full text-bolt-elements-textSecondary text-xs mt-0.5">
-                Click to open Workbench
-              </div>
-            </div>
-          </button>
+          <ArtifactHeader dynamicTitle={dynamicTitle} />
           {artifact.type !== 'bundled' && <div className="bg-bolt-elements-artifacts-borderColor w-[1px]" />}
           <AnimatePresence>
             {actions.length && artifact.type !== 'bundled' && (

@@ -92,6 +92,14 @@ export function SupabaseChatAlert({ alert, clearAlert, postMessage }: Props) {
     return statements;
   };
 
+  const SupabaseConnectionAlert = () => (
+    <div className="p-3 rounded-md bg-bolt-elements-background-depth-3">
+      <span className="text-sm text-bolt-elements-textPrimary">
+        You must first connect to Supabase and select a project.
+      </span>
+    </div>
+  );
+
   return (
     <AnimatePresence>
       <motion.div
@@ -112,11 +120,7 @@ export function SupabaseChatAlert({ alert, clearAlert, postMessage }: Props) {
         {/* SQL Content */}
         <div className="px-4">
           {!isConnected ? (
-            <div className="p-3 rounded-md bg-bolt-elements-background-depth-3">
-              <span className="text-sm text-bolt-elements-textPrimary">
-                You must first connect to Supabase and select a project.
-              </span>
-            </div>
+            <SupabaseConnectionAlert />
           ) : (
             <>
               <div

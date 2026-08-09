@@ -54,52 +54,47 @@ function GitHubStatsContent({
   isExpanded: boolean;
   onToggleExpanded: (expanded: boolean) => void;
 }) {
-  if (!stats) {
-    return (
-      <div className="mt-6 border-t border-bolt-elements-borderColor dark:border-bolt-elements-borderColor pt-6">
-        <div className="flex items-center justify-center p-8">
-          <div className="flex items-center gap-2">
-            {isLoading ? (
-              <>
-                <div className="i-ph:spinner-gap-bold animate-spin w-4 h-4" />
-                <span className="text-bolt-elements-textSecondary">Loading GitHub stats...</span>
-              </>
-            ) : (
-              <span className="text-bolt-elements-textSecondary">No stats available</span>
-            )}
-          </div>
+  const renderEmptyState = () => (
+    <div className="mt-6 border-t border-bolt-elements-borderColor dark:border-bolt-elements-borderColor pt-6">
+      <div className="flex items-center justify-center p-8">
+        <div className="flex items-center gap-2">
+          {isLoading ? (
+            <>
+              <div className="i-ph:spinner-gap-bold animate-spin w-4 h-4" />
+              <span className="text-bolt-elements-textSecondary">Loading GitHub stats...</span>
+            </>
+          ) : (
+            <span className="text-bolt-elements-textSecondary">No stats available</span>
+          )}
         </div>
       </div>
-    );
-  }
+    </div>
+  );
 
-  return (
-    <div className="mt-6 border-t border-bolt-elements-borderColor dark:border-bolt-elements-borderColor pt-6">
-      <Collapsible open={isExpanded} onOpenChange={onToggleExpanded}>
-        <CollapsibleTrigger asChild>
-          <div className="flex items-center justify-between p-4 rounded-lg bg-bolt-elements-background dark:bg-bolt-elements-background-depth-2 border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor hover:border-bolt-elements-borderColorActive/70 dark:hover:border-bolt-elements-borderColorActive/70 transition-all duration-200">
-            <div className="flex items-center gap-2">
-              <div className="i-ph:chart-bar w-4 h-4 text-bolt-elements-item-contentAccent" />
-              <span className="text-sm font-medium text-bolt-elements-textPrimary">
-                GitHub Stats
-                {isStale && <span className="text-bolt-elements-textTertiary ml-1">(Stale)</span>}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  refreshStats();
-                }}
-                disabled={isRefreshing}
-                variant="outline"
-                size="sm"
-                className="text-xs"
-              >
-                {isRefreshing ? (
-                  <>
-                    <div className="i-ph:spinner-gap w-3 h-3 animate-spin" />
-                    Refreshing...
+  const renderTrigger = () => (
+    <div className="flex items-center justify-between p-4 rounded-lg bg-bolt-elements-background dark:bg-bolt-elements-background-depth-2 border border-bolt-elements-borderColor dark:border-bolt-elements-borderColor hover:border-bolt-elements-borderColorActive/70 dark:hover:border-bolt-elements-borderColorActive/70 transition-all duration-200">
+      <div className="flex items-center gap-2">
+        <div className="i-ph:chart-bar w-4 h-4 text-bolt-elements-item-contentAccent" />
+        <span className="text-sm font-medium text-bolt-elements-textPrimary">
+          GitHub Stats
+          {isStale && <span className="text-bolt-elements-textTertiary ml-1">(Stale)</span>}
+        </span>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button
+          onClick={(e) => {
+            e.stopPropagation();
+            refreshStats();
+          }}
+          disabled={isRefreshing}
+          variant="outline"
+          size="sm"
+          className="text-xs"
+        >
+          {isRefreshing ? (
+            <>
+              <div className="i-ph:spinner-gap w-3 h-3 animate-spin" />
+              Refreshing...
                   </>
                 ) : (
                   <>

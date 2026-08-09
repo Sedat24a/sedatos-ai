@@ -417,19 +417,6 @@ export const ModelSelector = ({
     if (providerList.length === 0) {
       return;
     }
-
-    if (provider && !providerList.some((p) => p.name === provider.name)) {
-      const firstEnabledProvider = providerList[0];
-      setProvider?.(firstEnabledProvider);
-
-      const firstModel = modelList.find((m) => m.provider === firstEnabledProvider.name);
-
-      if (firstModel) {
-        setModel?.(firstModel.name);
-      }
-    }
-  }, [providerList, provider, setProvider, modelList, setModel]);
-
   if (providerList.length === 0) {
     return (
       <div className="mb-2 p-4 rounded-lg border border-bolt-elements-borderColor bg-bolt-elements-prompt-background text-bolt-elements-textPrimary">
@@ -443,31 +430,17 @@ export const ModelSelector = ({
 
   return (
     <div className="flex gap-2 flex-col sm:flex-row">
-      {/* Provider Combobox */}
-      <div className="relative flex w-full" onKeyDown={handleProviderKeyDown} ref={providerDropdownRef}>
-        <div
-          className={classNames(
-            'w-full p-2 rounded-lg border border-bolt-elements-borderColor',
-            'bg-bolt-elements-prompt-background text-bolt-elements-textPrimary',
-            'focus-within:outline-none focus-within:ring-2 focus-within:ring-bolt-elements-focus',
-            'transition-all cursor-pointer',
-            isProviderDropdownOpen ? 'ring-2 ring-bolt-elements-focus' : undefined,
-          )}
-          onClick={() => setIsProviderDropdownOpen(!isProviderDropdownOpen)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setIsProviderDropdownOpen(!isProviderDropdownOpen);
-            }
-          }}
-          role="combobox"
-          aria-expanded={isProviderDropdownOpen}
-          aria-controls="provider-listbox"
-          aria-haspopup="listbox"
-          tabIndex={0}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 truncate">
+      <ProviderCombobox
+        providerList={providerList}
+        selectedProvider={provider}
+        isOpen={isProviderDropdownOpen}
+        onToggle={() => setIsProviderDropdownOpen(!isProviderDropdownOpen)}
+        onSelect={setProvider}
+        onKeyDown={handleProviderKeyDown}
+        ref={providerDropdownRef}
+      />
+    </div>
+  );
               {provider?.name && LOCAL_PROVIDERS.includes(provider.name) && (
                 <span
                   className={classNames(
@@ -778,29 +751,11 @@ export const ModelSelector = ({
                     {debouncedModelSearchQuery
                       ? `No models match "${debouncedModelSearchQuery}"${showFreeModelsOnly ? ' (free only)' : ''}`
                       : showFreeModelsOnly
-                        ? 'No free models available'
-                        : provider?.name && LOCAL_PROVIDERS.includes(provider.name)
-                          ? `No models found — is ${provider.name} running?`
-                          : 'No models available'}
-                  </div>
-                  {!debouncedModelSearchQuery && provider?.name && LOCAL_PROVIDERS.includes(provider.name) && (
-                    <div className="text-xs text-bolt-elements-textTertiary mt-1">
-                      Make sure {provider.name} is running and has at least one model loaded.
-                      {provider.name === 'Ollama' && ' Try: ollama pull llama3.2'}
-                      {provider.name === 'LMStudio' && ' Load a model in LM Studio first.'}
-                    </div>
-                  )}
-                  {debouncedModelSearchQuery && (
-                    <div className="text-xs text-bolt-elements-textTertiary">
-                      Try searching for model names, context sizes (e.g., "128k", "1M"), or capabilities
-                    </div>
-                  )}
-                  {showFreeModelsOnly && !debouncedModelSearchQuery && (
-                    <div className="text-xs text-bolt-elements-textTertiary">
-                      Try disabling the "Free models only" filter to see all available models
-                    </div>
-                  )}
-                </div>
+                <ModelSelectorEmptyState
+                  provider={provider}
+                  debouncedModelSearchQuery={debouncedModelSearchQuery}
+                  showFreeModelsOnly={showFreeModelsOnly}
+                />
               ) : (
                 filteredModels.map((modelOption, index) => (
                   <div

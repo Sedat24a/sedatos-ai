@@ -148,25 +148,11 @@ export function GitHubRepositorySelector({ onClone, className }: GitHubRepositor
   }
 
   if (isStatsLoading && !stats) {
-    return (
-      <div className="flex flex-col items-center justify-center p-8 space-y-4">
-        <div className="animate-spin w-8 h-8 border-2 border-bolt-elements-borderColorActive border-t-transparent rounded-full" />
-        <p className="text-sm text-bolt-elements-textSecondary">Loading repositories...</p>
-      </div>
-    );
+    return <LoadingState />;
   }
 
   if (!repositories.length) {
-    return (
-      <div className="text-center p-8">
-        <GitBranch className="w-12 h-12 text-bolt-elements-textTertiary mx-auto mb-4" />
-        <p className="text-bolt-elements-textSecondary mb-4">No repositories found</p>
-        <Button variant="outline" onClick={handleRefresh} disabled={isRefreshing}>
-          <RefreshCw className={classNames('w-4 h-4 mr-2', { 'animate-spin': isRefreshing })} />
-          Refresh
-        </Button>
-      </div>
-    );
+    return <EmptyState onRefresh={handleRefresh} isRefreshing={isRefreshing} />;
   }
 
   return (
@@ -176,25 +162,12 @@ export function GitHubRepositorySelector({ onClone, className }: GitHubRepositor
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
     >
-      {/* Header with stats */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-semibold text-bolt-elements-textPrimary">Select Repository to Clone</h3>
-          <p className="text-sm text-bolt-elements-textSecondary">
-            {filteredRepositories.length} of {repositories.length} repositories
-          </p>
-        </div>
-        <Button
-          onClick={handleRefresh}
-          disabled={isRefreshing}
-          variant="outline"
-          size="sm"
-          className="flex items-center gap-2"
-        >
-          <RefreshCw className={classNames('w-4 h-4', { 'animate-spin': isRefreshing })} />
-          Refresh
-        </Button>
-      </div>
+      <RepoSelectorHeader
+        filteredCount={filteredRepositories.length}
+        totalCount={repositories.length}
+        onRefresh={handleRefresh}
+        isRefreshing={isRefreshing}
+      />
 
       {error && repositories.length > 0 && (
         <div className="p-3 rounded-lg bg-yellow-50 border border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-700">

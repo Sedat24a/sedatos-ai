@@ -12,17 +12,6 @@ export default function LlmErrorAlert({ alert, clearAlert }: Props) {
 
   const getErrorIcon = () => {
     switch (errorType) {
-      case 'authentication':
-        return 'i-ph:key-duotone';
-      case 'rate_limit':
-        return 'i-ph:clock-duotone';
-      case 'quota':
-        return 'i-ph:warning-circle-duotone';
-      default:
-        return 'i-ph:warning-duotone';
-    }
-  };
-
   const getErrorMessage = () => {
     switch (errorType) {
       case 'authentication':
@@ -36,6 +25,44 @@ export default function LlmErrorAlert({ alert, clearAlert }: Props) {
     }
   };
 
+  const ErrorIcon = ({ icon }: { icon: string }) => (
+    <motion.div
+      className="flex-shrink-0"
+      initial={{ scale: 0 }}
+      animate={{ scale: 1 }}
+      transition={{ delay: 0.2 }}
+    >
+      <div className={`${icon} text-xl text-bolt-elements-button-danger-text`}></div>
+    </motion.div>
+  );
+
+  const ErrorContent = ({
+    title,
+    message,
+  }: {
+    title: string;
+    message: string;
+  }) => (
+    <div className="ml-3 flex-1">
+      <motion.h3
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.1 }}
+        className="text-sm font-medium text-bolt-elements-textPrimary"
+      >
+        {title}
+      </motion.h3>
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.15 }}
+        className="mt-1 text-sm text-bolt-elements-textSecondary"
+      >
+        {message}
+      </motion.p>
+    </div>
+  );
+
   return (
     <AnimatePresence>
       <motion.div
@@ -46,23 +73,12 @@ export default function LlmErrorAlert({ alert, clearAlert }: Props) {
         className="rounded-lg border border-bolt-elements-borderColor bg-bolt-elements-background-depth-2 p-4 mb-2"
       >
         <div className="flex items-start">
-          <motion.div
-            className="flex-shrink-0"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2 }}
-          >
-            <div className={`${getErrorIcon()} text-xl text-bolt-elements-button-danger-text`}></div>
-          </motion.div>
-
-          <div className="ml-3 flex-1">
-            <motion.h3
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.1 }}
-              className="text-sm font-medium text-bolt-elements-textPrimary"
-            >
-              {title}
+          <ErrorIcon icon={getErrorIcon()} />
+          <ErrorContent title={title} message={getErrorMessage()} />
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
             </motion.h3>
 
             <motion.div
