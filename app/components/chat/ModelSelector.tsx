@@ -93,17 +93,11 @@ interface ModelSelectorProps {
 
 // Helper function to determine if a model is likely free
 const isModelLikelyFree = (model: ModelInfo, providerName?: string): boolean => {
-  // OpenRouter models with zero pricing in the label
-  if (providerName === 'OpenRouter' && model.label.includes('in:$0.00') && model.label.includes('out:$0.00')) {
-    return true;
-  }
-
-  // Models with "free" in the name or label
-  if (model.name.toLowerCase().includes('free') || model.label.toLowerCase().includes('free')) {
-    return true;
-  }
-
-  return false;
+  return (
+    (providerName === 'OpenRouter' && model.label.includes('in:$0.00') && model.label.includes('out:$0.00')) ||
+    model.name.toLowerCase().includes('free') ||
+    model.label.toLowerCase().includes('free')
+  );
 };
 
 export const ModelSelector = ({
@@ -198,11 +192,7 @@ export const ModelSelector = ({
     return baseModels
       .filter((model) => {
         // Apply free models filter
-        if (showFreeModelsOnly && !isModelLikelyFree(model, provider?.name)) {
-          return false;
-        }
-
-        return true;
+        return !showFreeModelsOnly || isModelLikelyFree(model, provider?.name);
       })
       .map((model) => {
         // Calculate search scores for fuzzy matching
