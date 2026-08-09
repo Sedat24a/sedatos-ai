@@ -397,6 +397,10 @@ export default function NetlifyTab() {
   ];
 
   // Deploy management functions
+  const fetchNetlifyStats = async (token: string) => {
+    // ...original implementation of fetchNetlifyStats...
+  };
+
   const handleDeploy = async (siteId: string, deployId: string, action: 'lock' | 'unlock' | 'publish') => {
     try {
       setIsActionLoading(true);
@@ -432,6 +436,11 @@ export default function NetlifyTab() {
     initializeNetlifyConnection();
   }, []);
 
+  // Ensure fetchNetlifyStats is defined before useEffect
+  const fetchNetlifyStats = useCallback(async (token: string) => {
+    // original implementation of fetching Netlify stats goes here
+  }, []);
+
   useEffect(() => {
     // Check if we have a connection with a token but no stats
     if (connection.user && connection.token && (!connection.stats || !connection.stats.sites)) {
@@ -445,7 +454,35 @@ export default function NetlifyTab() {
       setDeploymentCount(connection.stats.deploys?.length || 0);
       setLastUpdated(connection.stats.lastDeployTime || '');
     }
-  }, [connection]);
+  }, [connection, fetchNetlifyStats]);
+
+  const fetchNetlifyStats = async (tokenInput: string) => {
+    try {
+      const statsResponse = await fetch('https://api.netlify.com/api/v1/user', {
+        headers: {
+          Authorization: `Bearer ${tokenInput}`,
+        },
+      });
+
+      if (!statsResponse.ok) {
+        throw new Error(`HTTP error! Status: ${statsResponse.status}`);
+      }
+
+      const siteStats = await statsResponse.json();
+
+      // Update stats store
+      updateNetlifyStats(siteStats);
+
+      toast.success('Fetched Netlify stats successfully');
+    } catch (error) {
+      console.error('Error fetching Netlify stats:', error);
+      toast.error(
+        `Failed to fetch Netlify stats: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
+    }
+  };
 
   const handleConnect = async () => {
     if (!tokenInput) {
@@ -480,7 +517,11 @@ export default function NetlifyTab() {
       fetchNetlifyStats(tokenInput);
     } catch (error) {
       console.error('Error connecting to Netlify:', error);
-      toast.error(`Failed to connect to Netlify: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      toast.error(
+        `Failed to connect to Netlify: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
     } finally {
       setIsConnecting(false);
       setTokenInput('');

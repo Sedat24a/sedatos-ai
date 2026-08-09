@@ -55,6 +55,21 @@ export function GitHubDeploymentDialog({ isOpen, onClose, projectName, files }: 
     );
   };
 
+  const fetchRecentRepos = async (token: string) => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/github/repos', {
+        headers: { Authorization: `token ${token}` },
+      });
+      const data = await response.json();
+      setRecentRepos(data);
+    } catch (error) {
+      console.error('Error fetching repos', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (isOpen) {
       const connection = getLocalStorage('github_connection');

@@ -98,6 +98,8 @@ export default function McpTab() {
     setError(null);
   };
 
+  const [serverEntries, setServerEntries] = useState([]);
+
   const checkServerAvailability = async () => {
     if (serverEntries.length === 0) {
       return;

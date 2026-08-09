@@ -118,6 +118,8 @@ const getInitialProviderSettings = (): ProviderSetting => {
   return initialSettings;
 };
 
+export const providersStore = map<ProviderSetting>(getInitialProviderSettings());
+
 // Auto-enable providers that are configured on the server
 const autoEnableConfiguredProviders = async () => {
   if (!isBrowser) {
@@ -182,8 +184,6 @@ const autoEnableConfiguredProviders = async () => {
     console.error('Error auto-enabling configured providers:', error);
   }
 };
-
-export const providersStore = map<ProviderSetting>(getInitialProviderSettings());
 
 // Export the auto-enable function for use in components
 export const initializeProviders = autoEnableConfiguredProviders;
