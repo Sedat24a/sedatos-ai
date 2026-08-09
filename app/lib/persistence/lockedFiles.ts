@@ -88,8 +88,8 @@ function rebuildLookupMaps(items: LockedItem[]): void {
       lockedItemsMap.set(item.chatId, new Map());
     }
 
-    const chatMap = lockedItemsMap.get(item.chatId)!;
-    chatMap.set(item.path, item);
+    const chatMap = lockedItemsMap.get(item.chatId);
+    chatMap?.set(item.path, item);
   }
 }
 
@@ -147,8 +147,8 @@ export function addLockedItem(chatId: string, path: string, isFolder: boolean = 
   const newItem = { chatId, path, isFolder };
 
   // Update the in-memory map directly for faster access
-  const chatMap = getChatMap(chatId, true)!;
-  chatMap.set(path, newItem);
+  const chatMap = getChatMap(chatId, true);
+  chatMap?.set(path, newItem);
 
   // Remove any existing entry for this path in this chat and add the new one
   const filteredItems = lockedItems.filter((item) => !(item.chatId === chatId && item.path === path));

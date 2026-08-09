@@ -196,12 +196,13 @@ export function withSecurity<T extends (args: ActionFunctionArgs | LoaderFunctio
       const rateLimitResult = checkRateLimit(request, endpoint);
 
       if (!rateLimitResult.allowed) {
+        const resetTime = rateLimitResult.resetTime != null ? rateLimitResult.resetTime : Date.now();
         return new Response('Rate limit exceeded', {
           status: 429,
           headers: {
             ...createSecurityHeaders(),
-            'Retry-After': Math.ceil((rateLimitResult.resetTime! - Date.now()) / 1000).toString(),
-            'X-RateLimit-Reset': rateLimitResult.resetTime!.toString(),
+            'Retry-After': Math.ceil((resetTime - Date.now()) / 1000).toString(),
+            'X-RateLimit-Reset': resetTime.toString(),
           },
         });
       }

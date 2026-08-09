@@ -201,12 +201,16 @@ export const CodeMirrorEditor = memo(
     }, [doc?.scroll?.line, doc?.scroll?.column, doc?.scroll?.top, doc?.scroll?.left]);
 
     useEffect(() => {
+      if (!containerRef.current) {
+        return;
+      }
+
       const onUpdate = debounce((update: EditorUpdate) => {
         onChangeRef.current?.(update);
       }, debounceChange);
 
       const view = new EditorView({
-        parent: containerRef.current!,
+        parent: containerRef.current,
         dispatchTransactions(transactions) {
           const previousSelection = view.state.selection;
 
@@ -224,7 +228,7 @@ export const CodeMirrorEditor = memo(
               content: view.state.doc.toString(),
             });
 
-            editorStatesRef.current!.set(docRef.current.filePath, view.state);
+            editorStatesRef.current?.set(docRef.current.filePath, view.state);
           }
         },
       });
@@ -252,9 +256,13 @@ export const CodeMirrorEditor = memo(
     }, [id]);
 
     useEffect(() => {
-      const editorStates = editorStatesRef.current!;
-      const view = viewRef.current!;
-      const theme = themeRef.current!;
+      if (!editorStatesRef.current || !viewRef.current || !themeRef.current) {
+        return;
+      }
+
+      const editorStates = editorStatesRef.current;
+      const view = viewRef.current;
+      const theme = themeRef.current;
 
       if (!doc) {
         const state = newEditorState('', theme, settings, onScrollRef, debounceScroll, onSaveRef, [

@@ -192,10 +192,9 @@ export const TerminalTabs = memo(() => {
               title="Reset Terminal"
               size="md"
               onClick={() => {
-                const ref = terminalRefs.current.get(activeTerminal);
+                const terminal = terminalRefs.current.get(activeTerminal)?.getTerminal();
 
-                if (ref?.getTerminal()) {
-                  const terminal = ref.getTerminal()!;
+                if (terminal) {
                   terminal.clear();
                   terminal.focus();
 

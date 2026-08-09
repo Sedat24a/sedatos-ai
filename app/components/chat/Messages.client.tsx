@@ -37,12 +37,13 @@ export const Messages = forwardRef<HTMLDivElement, MessagesProps>(
 
     const handleFork = async (messageId: string) => {
       try {
-        if (!db || !chatId.get()) {
+        const currentChatId = chatId.get();
+        if (!db || !currentChatId) {
           toast.error('Chat persistence is not available');
           return;
         }
 
-        const urlId = await forkChat(db, chatId.get()!, messageId);
+        const urlId = await forkChat(db, currentChatId, messageId);
         window.location.href = `/chat/${urlId}`;
       } catch (error) {
         toast.error('Failed to fork chat: ' + (error as Error).message);

@@ -147,7 +147,7 @@ export const useStickToBottom = (options: StickToBottomOptions = {}) => {
   const [isAtBottom, updateIsAtBottom] = useState(options.initial !== false);
   const [isNearBottom, setIsNearBottom] = useState(false);
 
-  const optionsRef = useRef<StickToBottomOptions>(null!);
+  const optionsRef = useRef<StickToBottomOptions>(options);
   optionsRef.current = options;
 
   const isSelecting = useCallback(() => {
@@ -609,5 +609,5 @@ function mergeAnimations(...animations: (Animation | boolean | undefined)[]) {
     animationCache.set(key, Object.freeze(result));
   }
 
-  return instant ? 'instant' : animationCache.get(key)!;
+  return instant ? 'instant' : (animationCache.get(key) ?? result);
 }
