@@ -25,7 +25,7 @@ export async function newShellProcess(webcontainer: WebContainer, terminal: ITer
     new WritableStream({
       write(data) {
         if (!isInteractive) {
-          const [, osc] = data.match(/\x1b\]654;([^\x07]+)\x07/) || [];
+          const [, osc] = data.match(/\u001b\]654;([^\u0007]+)\u0007/) || [];
 
           if (osc === 'interactive') {
             // wait until we see the interactive OSC
@@ -42,7 +42,7 @@ export async function newShellProcess(webcontainer: WebContainer, terminal: ITer
           import('~/utils/debugLogger')
             .then(({ captureTerminalLog }) => {
               // Clean the data by removing ANSI escape sequences for logging
-              const cleanData = data.replace(/\x1b\[[0-9;]*[mG]/g, '').trim();
+              const cleanData = data.replace(/\u001b\[[0-9;]*[mG]/g, '').trim();
 
               if (cleanData) {
                 captureTerminalLog(cleanData, 'output');
@@ -69,7 +69,7 @@ export async function newShellProcess(webcontainer: WebContainer, terminal: ITer
         import('~/utils/debugLogger')
           .then(({ captureTerminalLog }) => {
             // Clean the data and check if it's a command (not just cursor movement)
-            const cleanData = data.replace(/\x1b\[[0-9;]*[A-Z]/g, '').trim();
+            const cleanData = data.replace(/\u001b\[[0-9;]*[A-Z]/g, '').trim();
 
             if (cleanData && cleanData !== '\r' && cleanData !== '\n') {
               captureTerminalLog(cleanData, 'input');
@@ -151,7 +151,7 @@ export class BoltShell {
       new WritableStream({
         write(data) {
           if (!isInteractive) {
-            const [, osc] = data.match(/\x1b\]654;([^\x07]+)\x07/) || [];
+            const [, osc] = data.match(/\u001b\]654;([^\u0007]+)\u0007/) || [];
 
             if (osc === 'interactive') {
               isInteractive = true;
@@ -180,7 +180,8 @@ export class BoltShell {
   private async _watchExpoUrlInBackground(stream: ReadableStream<string>) {
     const reader = stream.getReader();
     let buffer = '';
-    const expoUrlRegex = /(exp:\/\/[^\s]+)/;
+    const expoUrlRegex = /(exp:\/\/[^
+    \\s]+)/;
 
     while (true) {
       const { value, done } = await reader.read();
@@ -195,8 +196,7 @@ export class BoltShell {
 
       if (expoUrlMatch) {
         const cleanUrl = expoUrlMatch[1]
-          .replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, '')
-          .replace(/[^\x20-\x7E]+$/g, '');
+          .replace(/[^\x20-\x7E]+/g, '');
         expoUrlAtom.set(cleanUrl);
         buffer = buffer.slice(buffer.indexOf(expoUrlMatch[1]) + expoUrlMatch[1].length);
       }
@@ -277,7 +277,7 @@ export class BoltShell {
     const tappedStream = this.#outputStream;
 
     // Regex for Expo URL
-    const expoUrlRegex = /(exp:\/\/[^\s]+)/;
+    const expoUrlRegex = /(exp:\/\/[^^\s]+)/;
 
     while (true) {
       const { value, done } = await tappedStream.read();
@@ -305,7 +305,7 @@ export class BoltShell {
       }
 
       // Check if command completion signal with exit code
-      const [, osc, , , code] = text.match(/\x1b\]654;([^\x07=]+)=?((-?\d+):(\d+))?\x07/) || [];
+      const [, osc, , , code] = text.match(/\u001b\]654;([^\u0007=]+)=?((-?\d+):(\d+))?\u0007/) || [];
 
       if (osc === 'exit') {
         exitCode = parseInt(code, 10);
@@ -327,20 +327,20 @@ export class BoltShell {
 export function cleanTerminalOutput(input: string): string {
   // Step 1: Remove OSC sequences (including those with parameters)
   const removeOsc = input
-    .replace(/\x1b\](\d+;[^\x07\x1b]*|\d+[^\x07\x1b]*)\x07/g, '')
+    .replace(/\u001b\](\d+;[^\u0007\u001b]*|\d+[^\u0007\u001b]*)\u0007/g, '')
     .replace(/\](\d+;[^\n]*|\d+[^\n]*)/g, '');
 
   // Step 2: Remove ANSI escape sequences and color codes more thoroughly
   const removeAnsi = removeOsc
     // Remove all escape sequences with parameters
     .replace(/\u001b\[[\?]?[0-9;]*[a-zA-Z]/g, '')
-    .replace(/\x1b\[[\?]?[0-9;]*[a-zA-Z]/g, '')
+    .replace(/\u001b\[[\?]?[0-9;]*[a-zA-Z]/g, '')
     // Remove color codes
     .replace(/\u001b\[[0-9;]*m/g, '')
-    .replace(/\x1b\[[0-9;]*m/g, '')
+    .replace(/\u001b\[[0-9;]*m/g, '')
     // Clean up any remaining escape characters
     .replace(/\u001b/g, '')
-    .replace(/\x1b/g, '');
+    .replace(/\u001b/g, '');
 
   // Step 3: Clean up carriage returns and newlines
   const cleanNewlines = removeAnsi
@@ -373,7 +373,7 @@ export function cleanTerminalOutput(input: string): string {
   // Step 6: Final cleanup
   return cleanSpaces
     .replace(/\n{3,}/g, '\n\n') // Replace multiple newlines with double newlines
-    .replace(/:\s+/g, ': ') // Normalize spacing after colons
+    .replace(/:s+/g, ': ') // Normalize spacing after colons
     .replace(/\s{2,}/g, ' ') // Remove multiple spaces
     .replace(/^\s+|\s+$/g, '') // Trim start and end
     .replace(/\u0000/g, ''); // Remove null characters
