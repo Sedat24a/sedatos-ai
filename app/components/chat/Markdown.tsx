@@ -52,11 +52,11 @@ export const Markdown = memo(
             const elementDataAttr = node?.properties.dataElement as string;
 
             // Parse the element data if it exists
-            let elementData: any = null;
+            let elementData: { tagName?: string; className?: string; displayText?: string } | null = null;
 
             if (elementDataAttr) {
               try {
-                elementData = JSON.parse(elementDataAttr);
+                elementData = JSON.parse(elementDataAttr) as { tagName?: string; className?: string; displayText?: string };
               } catch (e) {
                 console.error('Failed to parse element data:', e);
               }
@@ -156,7 +156,7 @@ export const Markdown = memo(
                           type: 'text',
                           text: `[Model: ${model}]\n\n[Provider: ${provider?.name}]\n\n${message}`,
                         },
-                      ] as any,
+                      ] as { type: 'text'; text: string }[],
                       role: 'user',
                     });
                     console.log('Message appended:', message);
@@ -169,7 +169,7 @@ export const Markdown = memo(
                           type: 'text',
                           text: `[Model: ${model}]\n\n[Provider: ${provider?.name}]\n\n${message}`,
                         },
-                      ] as any,
+                      ] as { type: 'text'; text: string }[],
                       role: 'user',
                     });
                   } else if (type === 'link' && typeof href === 'string') {

@@ -155,7 +155,7 @@ export function useNetlifyDeploy() {
         }),
       });
 
-      const data = (await response.json()) as any;
+      const data = await response.json() as { deploy: { id: string }; site: { id: string }; error?: string };
 
       if (!response.ok || !data.deploy || !data.site) {
         console.error('Invalid deploy response:', data);
@@ -170,7 +170,7 @@ export function useNetlifyDeploy() {
 
       const maxAttempts = 20; // 2 minutes timeout
       let attempts = 0;
-      let deploymentStatus;
+      let deploymentStatus: { state: 'ready' | 'uploaded' | 'error' | string; error_message?: string };
 
       while (attempts < maxAttempts) {
         try {
@@ -183,7 +183,7 @@ export function useNetlifyDeploy() {
             },
           );
 
-          deploymentStatus = (await statusResponse.json()) as any;
+          deploymentStatus = await statusResponse.json() as { state: 'ready' | 'uploaded' | 'error' | string; error_message?: string };
 
           if (deploymentStatus.state === 'ready' || deploymentStatus.state === 'uploaded') {
             break;

@@ -46,7 +46,7 @@ export function createEnvMaskingExtension(getFilePath: () => string | undefined)
           return Decoration.none;
         }
 
-        const decorations: any[] = [];
+        const decorations: Decoration[] = [];
         const doc = view.state.doc;
 
         for (let i = 1; i <= doc.lines; i++) {

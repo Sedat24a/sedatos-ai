@@ -112,8 +112,9 @@ export default function GitCloneButton({ importChat, className }: GitCloneButton
               path: filePath,
               content: textContent,
             });
-          } catch (e: any) {
-            skippedFiles.push(`${filePath} (error: ${e.message})`);
+          } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : String(e);
+            skippedFiles.push(`${filePath} (error: ${errorMessage})`);
           }
         }
 
@@ -137,7 +138,7 @@ ${fileContents
       `<boltAction type="file" filePath="${file.path}">
 ${escapeBoltTags(file.content)}
 </boltAction>`,
-  )
+  )`};
   .join('\n')}
 </boltArtifact>`,
           id: generateId(),

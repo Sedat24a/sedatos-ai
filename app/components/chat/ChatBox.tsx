@@ -24,9 +24,9 @@ import { WebSearch } from './WebSearch.client';
 interface ChatBoxProps {
   isModelSettingsCollapsed: boolean;
   setIsModelSettingsCollapsed: (collapsed: boolean) => void;
-  provider: any;
-  providerList: any[];
-  modelList: any[];
+  provider: ProviderInfo;
+  providerList: ProviderInfo[];
+  modelList: string[];
   apiKeys: Record<string, string>;
   isModelLoading: string | undefined;
   onApiKeysChange: (providerName: string, apiKey: string) => void;

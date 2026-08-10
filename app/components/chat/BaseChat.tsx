@@ -80,7 +80,7 @@ interface BaseChatProps {
   setDesignScheme?: (scheme: DesignScheme) => void;
   selectedElement?: ElementInfo | null;
   setSelectedElement?: (element: ElementInfo | null) => void;
-  addToolResult?: ({ toolCallId, result }: { toolCallId: string; result: any }) => void;
+  addToolResult?: ({ toolCallId, result }: { toolCallId: string; result: unknown }) => void;
   onWebSearchResult?: (result: string) => void;
 }
 
@@ -156,7 +156,7 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
     useEffect(() => {
       if (data) {
         const progressList = data.filter(
-          (x) => typeof x === 'object' && (x as any).type === 'progress',
+          (x: unknown) => typeof x === 'object' && x !== null && (x as { type: string }).type === 'progress',
         ) as ProgressAnnotation[];
         setProgressAnnotations(progressList);
       }
@@ -398,7 +398,7 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
                       alert={deployAlert}
                       clearAlert={() => clearDeployAlert?.()}
                       postMessage={(message: string | undefined) => {
-                        sendMessage?.({} as any, message);
+                        sendMessage?.({} as unknown, message);
                         clearSupabaseAlert?.();
                       }}
                     />
@@ -407,8 +407,8 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
                     <SupabaseChatAlert
                       alert={supabaseAlert}
                       clearAlert={() => clearSupabaseAlert?.()}
-                      postMessage={(message) => {
-                        sendMessage?.({} as any, message);
+                      postMessage={(message: unknown) => {
+                        sendMessage?.({} as unknown, message);
                         clearSupabaseAlert?.();
                       }}
                     />
@@ -418,7 +418,7 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
                       alert={actionAlert}
                       clearAlert={() => clearAlert?.()}
                       postMessage={(message) => {
-                        sendMessage?.({} as any, message);
+                        sendMessage?.({} as unknown, message);
                         clearAlert?.();
                       }}
                     />

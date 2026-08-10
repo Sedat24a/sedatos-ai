@@ -232,7 +232,7 @@ export const ChatImpl = memo(
     };
 
     const handleError = useCallback(
-      (error: any, context: 'chat' | 'template' | 'llmcall' = 'chat') => {
+      (error: unknown, context: 'chat' | 'template' | 'llmcall' = 'chat'): void => {
         logger.error(`${context} request failed`, error);
 
         stop();
@@ -247,17 +247,27 @@ export const ChatImpl = memo(
           retryDelay: 0,
         };
 
-        if (error.message) {
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'message' in error &&
+          typeof (error as any).message === 'string'
+        ) {
+          const msg = (error as any).message;
           try {
-            const parsed = JSON.parse(error.message);
+            const parsed = JSON.parse(msg);
 
-            if (parsed.error || parsed.message) {
-              errorInfo = { ...errorInfo, ...parsed };
+            if ((parsed as any).error || (parsed as any).message) {
+              errorInfo = { ...errorInfo, ...(parsed as any) };
             } else {
-              errorInfo.message = error.message;
+              errorInfo.message = msg;
             }
           } catch {
-            errorInfo.message = error.message;
+            errorInfo.message = msg;
+          }
+        } else {
+          errorInfo.message = typeof error === 'string' ? error : String(error);
+        }
           }
         }
 

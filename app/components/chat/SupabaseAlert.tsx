@@ -35,7 +35,7 @@ export function SupabaseChatAlert({ alert, clearAlert, postMessage }: Props) {
   // Determine if we should show the Connect button or Apply Changes button
   const showConnectButton = !isConnected;
 
-  const executeSupabaseAction = async (sql: string) => {
+  const executeSupabaseAction = async (sql: string): Promise<void> => {
     if (!connection.token || !connection.selectedProjectId) {
       console.error('No Supabase token or project selected');
       return;
@@ -57,14 +57,14 @@ export function SupabaseChatAlert({ alert, clearAlert, postMessage }: Props) {
       });
 
       if (!response.ok) {
-        const errorData = (await response.json()) as any;
+        const errorData = (await response.json()) as { error?: { message: string } };
         throw new Error(`Supabase query failed: ${errorData.error?.message || response.statusText}`);
       }
 
-      const result = await response.json();
+      const result: unknown = await response.json();
       console.log('Supabase query executed successfully:', result);
       clearAlert();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to execute Supabase action:', error);
       postMessage(
         `*Error executing Supabase query please fix and return the query again*\n\`\`\`\n${error instanceof Error ? error.message : String(error)}\n\`\`\`\n`,
