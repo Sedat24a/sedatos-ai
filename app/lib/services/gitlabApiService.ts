@@ -103,13 +103,6 @@ export class GitLabApiService {
   }
 
   private get _headers() {
-    // Log token format for debugging
-    console.log('GitLab API token info:', {
-      tokenLength: this._token.length,
-      tokenPrefix: this._token.substring(0, 10) + '...',
-      tokenType: this._token.startsWith('glpat-') ? 'personal-access-token' : 'unknown',
-    });
-
     return {
       'Content-Type': 'application/json',
       'PRIVATE-TOKEN': this._token,
@@ -395,12 +388,10 @@ export class GitLabApiService {
       }
 
       if (response.status === 404) {
-        console.log(`Project not found: ${projectPath}`);
         return null;
       }
 
       const errorText = await response.text();
-      console.error(`Failed to fetch project ${projectPath}:`, response.status, errorText);
       throw new Error(`Failed to fetch project: ${response.status} ${response.statusText}`);
     } catch (error) {
       if (error instanceof Error && (error.message.includes('404') || error.message.includes('Not Found'))) {

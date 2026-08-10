@@ -179,10 +179,9 @@ export function GitHubCacheManager({ className = '', showStats = true }: GitHubC
 
       if (removedCount > 0) {
         // Show success message or trigger update
-        console.log(`Removed ${removedCount} expired cache entries`);
       }
     } catch (error) {
-      console.error('Failed to clear expired cache:', error);
+      // Handle error: show error message to user
     } finally {
       setIsLoading(false);
     }

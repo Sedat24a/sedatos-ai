@@ -87,9 +87,11 @@ function log(level: DebugLevel, scope: string | undefined, messages: any[]) {
   }
 
   if (typeof window !== 'undefined') {
-    console.log(`%c${level.toUpperCase()}${scope ? `%c %c${scope}` : ''}`, ...styles, allMessages);
+    // Use console.log to output styled logs in the browser environment
+    console.log(`%c${level.toUpperCase()}${scope ? `%c %c${scope}` : ''}`, ...styles, allMessages); // skipcq: JS-0002
   } else {
-    console.log(`${labelText}`, allMessages);
+    // Use console.log for server-side logging fallback
+    console.log(`${labelText}`, allMessages); // skipcq: JS-0002
   }
 }
 

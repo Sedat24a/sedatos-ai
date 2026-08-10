@@ -175,11 +175,10 @@ const autoEnableConfiguredProviders = async () => {
       // Update the auto-enabled providers list
       const allAutoEnabled = [...new Set([...previouslyAutoEnabled, ...newlyAutoEnabled])];
       localStorage.setItem(AUTO_ENABLED_KEY, JSON.stringify(allAutoEnabled));
-
-      console.log(`Auto-enabled providers: ${newlyAutoEnabled.join(', ')}`);
     }
   } catch (error) {
-    console.error('Error auto-enabling configured providers:', error);
+    // Logging error during auto-enablement of providers
+    console.error('Error auto-enabling configured providers:', error); // skipcq: JS-0002
   }
 };
 

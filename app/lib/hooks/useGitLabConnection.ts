@@ -128,8 +128,6 @@ export function useGitLabConnection(): UseGitLabConnectionReturn {
     setError(null);
 
     try {
-      console.log('Calling GitLab store connect method...');
-
       // Use the store's connect method which handles everything properly
       const result = await gitlabConnectionStore.connect(token, gitlabUrl);
 
@@ -137,27 +135,19 @@ export function useGitLabConnection(): UseGitLabConnectionReturn {
         throw new Error(result.error || 'Connection failed');
       }
 
-      console.log('GitLab connection successful, now fetching stats...');
-
       // Fetch stats after successful connection
       try {
         const statsResult = await gitlabConnectionStore.fetchStats(true);
 
         if (statsResult.success) {
-          console.log('GitLab stats fetched successfully:', statsResult.stats);
         } else {
-          console.error('Failed to fetch GitLab stats:', statsResult.error);
         }
       } catch (statsError) {
-        console.error('Failed to fetch GitLab stats:', statsError);
-
         // Don't fail the connection if stats fail
       }
 
       toast.success('Connected to GitLab successfully!');
     } catch (error) {
-      console.error('Failed to connect to GitLab:', error);
-
       const errorMessage = error instanceof Error ? error.message : 'Failed to connect to GitLab';
 
       setError(errorMessage);

@@ -162,7 +162,6 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
       }
     }, [data]);
     useEffect(() => {
-      console.log(transcript);
     }, [transcript]);
 
     useEffect(() => {

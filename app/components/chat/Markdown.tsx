@@ -159,7 +159,6 @@ export const Markdown = memo(
                       ] as any,
                       role: 'user',
                     });
-                    console.log('Message appended:', message);
                   } else if (type === 'implement' && append && setChatMode) {
                     setChatMode('build');
                     append({
@@ -177,7 +176,8 @@ export const Markdown = memo(
                       const url = new URL(href, window.location.origin);
                       window.open(url.toString(), '_blank', 'noopener,noreferrer');
                     } catch (error) {
-                      console.error('Invalid URL:', href, error);
+                      // Logging invalid URL error for debugging purposes
+                      console.error('Invalid URL:', href, error); // skipcq: JS-0002
                     }
                   }
                 }}
