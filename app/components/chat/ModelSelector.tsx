@@ -622,7 +622,10 @@ export const ModelSelector = ({
                       )}
                       <span
                         dangerouslySetInnerHTML={{
-                          __html: (providerOption as any).highlightedName || providerOption.name,
+                          __html:
+                            'highlightedName' in providerOption && typeof providerOption.highlightedName === 'string'
+                              ? providerOption.highlightedName
+                              : providerOption.name,
                         }}
                       />
                     </div>
@@ -832,7 +835,7 @@ export const ModelSelector = ({
                         <div className="truncate">
                           <span
                             dangerouslySetInnerHTML={{
-                              __html: (modelOption as any).highlightedLabel || modelOption.label,
+                              __html: modelOption.highlightedLabel ?? modelOption.label,
                             }}
                           />
                         </div>
@@ -840,9 +843,9 @@ export const ModelSelector = ({
                           <span className="text-xs text-bolt-elements-textTertiary">
                             {formatContextSize(modelOption.maxTokenAllowed)} tokens
                           </span>
-                          {debouncedModelSearchQuery && (modelOption as any).searchScore > 70 && (
+                          {debouncedModelSearchQuery && modelOption.searchScore !== undefined && modelOption.searchScore > 70 && (
                             <span className="text-xs text-green-500 font-medium">
-                              {(modelOption as any).searchScore.toFixed(0)}% match
+                              {modelOption.searchScore.toFixed(0)}% match
                             </span>
                           )}
                         </div>

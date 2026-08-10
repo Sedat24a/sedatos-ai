@@ -54,12 +54,30 @@ export function GitLabRepositorySelector({ onClone, className }: GitLabRepositor
       });
 
       if (!response.ok) {
-        const errorData: any = await response.json().catch(() => ({ error: 'Failed to fetch repositories' }));
-        throw new Error(errorData.error || 'Failed to fetch repositories');
+        const errorData: unknown = await response.json().catch(() => ({ error: 'Failed to fetch repositories' }));
+        let errorMessage = 'Failed to fetch repositories';
+        if (
+          errorData &&
+          typeof errorData === 'object' &&
+          'error' in errorData &&
+          typeof (errorData as { error: unknown }).error === 'string'
+        ) {
+          errorMessage = (errorData as { error: string }).error;
+        }
+        throw new Error(errorMessage);
       }
 
-      const data: any = await response.json();
-      setRepositories(data.projects || []);
+      const data: unknown = await response.json();
+      let projects: unknown[] = [];
+      if (
+        data &&
+        typeof data === 'object' &&
+        'projects' in data &&
+        Array.isArray((data as { projects: unknown[] }).projects)
+      ) {
+        projects = (data as { projects: unknown[] }).projects;
+      }
+      setRepositories(projects);
     } catch (err) {
       console.error('Failed to fetch GitLab repositories:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch repositories');

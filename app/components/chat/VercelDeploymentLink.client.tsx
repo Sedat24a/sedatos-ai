@@ -39,14 +39,14 @@ export function VercelDeploymentLink() {
           throw new Error(`Failed to fetch projects: ${projectsResponse.status}`);
         }
 
-        const projectsData = (await projectsResponse.json()) as any;
+        const projectsData = await projectsResponse.json() as { projects: { id: string; name: string }[] };
         const projects = projectsData.projects || [];
 
         // Extract the chat number from currentChatId
         const chatNumber = currentChatId.split('-')[0];
 
         // Find project by matching the chat number in the name
-        const project = projects.find((p: { name: string | string[] }) => p.name.includes(`bolt-diy-${chatNumber}`));
+        const project = projects.find((p) => p.name.includes(`bolt-diy-${chatNumber}`));
 
         if (project) {
           // Fetch project details including deployments
@@ -59,13 +59,13 @@ export function VercelDeploymentLink() {
           });
 
           if (projectDetailsResponse.ok) {
-            const projectDetails = (await projectDetailsResponse.json()) as any;
+            const projectDetails = await projectDetailsResponse.json() as { targets?: { production?: { alias?: string[] } } };
 
             // Try to get URL from production aliases first
             if (projectDetails.targets?.production?.alias && projectDetails.targets.production.alias.length > 0) {
               // Find the clean URL (without -projects.vercel.app)
               const cleanUrl = projectDetails.targets.production.alias.find(
-                (a: string) => a.endsWith('.vercel.app') && !a.includes('-projects.vercel.app'),
+                (a) => a.endsWith('.vercel.app') && !a.includes('-projects.vercel.app'),
               );
 
               if (cleanUrl) {
@@ -92,7 +92,7 @@ export function VercelDeploymentLink() {
           );
 
           if (deploymentsResponse.ok) {
-            const deploymentsData = (await deploymentsResponse.json()) as any;
+            const deploymentsData = await deploymentsResponse.json() as { deployments: { url: string }[] };
 
             if (deploymentsData.deployments && deploymentsData.deployments.length > 0) {
               setDeploymentUrl(`https://${deploymentsData.deployments[0].url}`);
@@ -106,12 +106,12 @@ export function VercelDeploymentLink() {
           method: 'GET',
         });
 
-        const data = await fallbackResponse.json();
+        const data = await fallbackResponse.json() as { deploy?: { url?: string }; project?: { url?: string } };
 
-        if ((data as { deploy?: { url?: string } }).deploy?.url) {
-          setDeploymentUrl((data as { deploy: { url: string } }).deploy.url);
-        } else if ((data as { project?: { url?: string } }).project?.url) {
-          setDeploymentUrl((data as { project: { url: string } }).project.url);
+        if (data.deploy?.url) {
+          setDeploymentUrl(data.deploy.url);
+        } else if (data.project?.url) {
+          setDeploymentUrl(data.project.url);
         }
       } catch (err) {
         console.error('Error fetching Vercel deployment:', err);

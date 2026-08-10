@@ -63,7 +63,9 @@ export default function SupabaseTab() {
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
 
   // Connection testing function - uses server-side API to test environment token
-  const testConnection = async () => {
+  type SupabaseUserData = { projects?: unknown[] };
+
+  const testConnection = async (): Promise<void> => {
     setConnectionTest({
       status: 'testing',
       message: 'Testing connection...',
@@ -78,7 +80,7 @@ export default function SupabaseTab() {
       });
 
       if (response.ok) {
-        const data = (await response.json()) as any;
+        const data = (await response.json()) as SupabaseUserData;
         setConnectionTest({
           status: 'success',
           message: `Connected successfully using environment token. Found ${data.projects?.length || 0} projects`,
