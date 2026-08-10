@@ -171,7 +171,6 @@ export class PreviewsStore {
 
     // Listen for server ready events
     webcontainer.on('server-ready', (port, url) => {
-      console.log('[Preview] Server ready on port:', port, url);
       this.broadcastUpdate(url);
 
       // Initial storage sync when preview is ready

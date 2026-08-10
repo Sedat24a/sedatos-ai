@@ -22,14 +22,10 @@ export function useSupabaseConnection() {
 
   useEffect(() => {
     const initConnection = async () => {
-      console.log('useSupabaseConnection: Initializing connection...');
-
       // First, try to initialize from server-side token
       try {
         await initializeSupabaseConnection();
-        console.log('useSupabaseConnection: Server-side initialization completed');
       } catch {
-        console.log('useSupabaseConnection: Server-side initialization failed, trying localStorage');
       }
 
       // Then check localStorage for additional data
@@ -37,8 +33,6 @@ export function useSupabaseConnection() {
       const savedCredentials = localStorage.getItem('supabaseCredentials');
 
       if (savedConnection) {
-        console.log('useSupabaseConnection: Loading from localStorage');
-
         const parsed = JSON.parse(savedConnection);
 
         if (savedCredentials && !parsed.credentials) {
@@ -53,7 +47,7 @@ export function useSupabaseConnection() {
         }
 
         if (parsed.token && parsed.selectedProjectId && !parsed.credentials) {
-          fetchProjectApiKeys(parsed.selectedProjectId, parsed.token).catch(console.error);
+          fetchProjectApiKeys(parsed.selectedProjectId, parsed.token).catch(() => {});
         }
       }
     };

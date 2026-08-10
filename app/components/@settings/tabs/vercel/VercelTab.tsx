@@ -178,12 +178,9 @@ export default function VercelTab() {
 
         // If no connection was established, the user will need to manually enter a token
         const currentState = vercelConnection.get();
-
-        if (!currentState.user) {
-          console.log('No server-side Vercel token available, manual connection required');
-        }
       } catch (error) {
-        console.error('Failed to initialize Vercel connection:', error);
+        // Logging initialization errors for debugging
+        console.error('Failed to initialize Vercel connection:', error); // skipcq: JS-0002
       }
     };
     initializeConnection();
@@ -710,8 +707,6 @@ export default function VercelTab() {
     handleProjectAction,
     projectActions,
   ]);
-
-  console.log('connection', connection);
 
   return (
     <div className="space-y-6">

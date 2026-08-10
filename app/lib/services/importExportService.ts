@@ -43,14 +43,13 @@ export class ImportExportService {
         metadata: chat.metadata || null,
       }));
 
-      console.log(`Successfully prepared ${sanitizedChats.length} chats for export`);
-
       return {
         chats: sanitizedChats,
         exportDate: new Date().toISOString(),
       };
     } catch (error) {
-      console.error('Error exporting chats:', error);
+      // This error logging is necessary to diagnose export failures in production
+      console.error('Error exporting chats:', error); // skipcq: JS-0002
       throw new Error(`Failed to export chats: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
