@@ -61,7 +61,7 @@ const FullscreenOverlay = memo(({ isFullscreen, children }: { isFullscreen: bool
 });
 
 const MAX_FILE_SIZE = 1024 * 1024; // 1MB
-const BINARY_REGEX = /[\x00-\x08\x0E-\x1F]/;
+const BINARY_REGEX = /[\u0000-\u0008\u000E-\u001F]/;
 
 const isBinaryFile = (content: string) => {
   return content.length > MAX_FILE_SIZE || BINARY_REGEX.test(content);
